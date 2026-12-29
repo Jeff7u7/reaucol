@@ -45,6 +45,9 @@ internal class CallCardFeed(
      */
     fun declinedByRider() = tracker.onDeclined()
 
+    /** What the card says at this moment, or null for none (no call, or the switch off): what the full screen of a call is made from. */
+    fun now(): CallNotice? = tracker.current()?.takeIf { on }?.let { CallCards.notice(it, words(), byJoystick()) }
+
     /** The switch: false when it was already so; turned on in the middle of a call the card shows at once and says its phase, turned off it is taken away. */
     fun switch(wanted: Boolean): Boolean {
         if (on == wanted) return false

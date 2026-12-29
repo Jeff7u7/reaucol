@@ -349,6 +349,7 @@ class SettingsStore(
             joystickLegend = prefs.getBoolean(KEY_JOYSTICK_LEGEND, defaults.joystickLegend),
             volumeCard = prefs.getBoolean(KEY_VOLUME_CARD, defaults.volumeCard),
             callCard = prefs.getBoolean(KEY_CALL_CARD, defaults.callCard),
+            fullScenes = prefs.getBoolean(KEY_FULL_SCENES, defaults.fullScenes),
             clearAaFocus = prefs.getBoolean(KEY_CLEAR_AA_FOCUS, defaults.clearAaFocus),
             dashMask = prefs.getBoolean(KEY_DASH_MASK, defaults.dashMask),
             spokenAlerts = prefs.getBoolean(KEY_SPOKEN_ALERTS, defaults.spokenAlerts),
@@ -498,6 +499,7 @@ class SettingsStore(
             putBoolean(KEY_JOYSTICK_LEGEND, s.joystickLegend)
             putBoolean(KEY_VOLUME_CARD, s.volumeCard)
             putBoolean(KEY_CALL_CARD, s.callCard)
+            putBoolean(KEY_FULL_SCENES, s.fullScenes)
             putBoolean(KEY_CLEAR_AA_FOCUS, s.clearAaFocus)
             putBoolean(KEY_DASH_MASK, s.dashMask)
             putBoolean(KEY_SPOKEN_ALERTS, s.spokenAlerts)
@@ -723,6 +725,7 @@ class SettingsStore(
         private const val KEY_JOYSTICK_LEGEND = "joystickLegend"
         private const val KEY_VOLUME_CARD = "volumeCard"
         private const val KEY_CALL_CARD = "callCard"
+        private const val KEY_FULL_SCENES = "fullScenes"
         private const val KEY_CLEAR_AA_FOCUS = "clear_aa_focus"
 
         fun open(context: Context): SettingsStore {

@@ -1,0 +1,50 @@
+# Plan
+
+Objetivo: que el Tripper Dash se sienta hecho para la moto, sin perder Android Auto ni tapar una maniobra.
+
+Punto de partida: REau 0.5.0 (`07ddd0a`). Referencia de ideas: el video de REAutoShare. Se toman ideas, no diseños.
+
+## Fases
+
+| Fase | Qué trae | Estado |
+|---|---|---|
+| 1 | Bienvenida, llamada entrante y lluvia en pantalla completa | Código listo. Falta compilar el APK y probar en la moto |
+| 2 | Menú en arco para moverse con el joystick | Por diseñar |
+| 3 | Música, velocímetro y panel de viaje | Por diseñar |
+| 4 | Rodada en grupo y video del viaje | Sin compromiso: la primera necesita un servidor y compartir ubicación, la segunda es casi otra app |
+
+## Fase 1
+**Bienvenida:** saludo según la hora, si va a llover en la próxima hora y batería del celular. Una vez por proyección, 6 segundos.
+**Llamada:** quién llama y qué lado del joystick contesta. Solo sin ruta activa. Al contestar vuelve el mapa y queda la tarjeta pequeña de REau.
+**Lluvia:** en cuántos minutos empieza, qué tan fuerte y las próximas cuatro franjas de 15 minutos. 8 segundos, máximo una vez cada media hora, y con ruta solo si la próxima maniobra está a 1 km o más.
+En Bogotá los minutos son un estimado (salen con `~`), porque Open-Meteo solo tiene datos reales por cuartos de hora en Norteamérica y Europa central.
+
+Se apaga en Ajustes → **Pantallas completas de REau en el tablero**.
+
+### Verificado en el computador
+- 23 pruebas nuevas: reglas de aparición, vidrio, burbuja, tamaño de letra, contraste y lluvia.
+- `detekt` 1.23.8 sin hallazgos nuevos en `app/src/main`.
+- Comparación de errores de compilación de toda la app contra el original: nada nuevo salvo librerías de AndroidX que ese computador no tenía.
+
+### Sin verificar todavía
+- Compilación completa, lint y las pruebas del proyecto original (las corre GitHub Actions).
+- Cualquier cosa en el celular o en la moto, incluido el firmware 13.10.
+
+### Prueba en la moto (detenida, luego una vuelta corta)
+1. Apaga la proyección en REau. Abre **REau Dev**, empareja el tablero y enciende.
+2. Aparece la bienvenida unos 6 segundos y luego Android Auto.
+3. Repite y toca el joystick: la bienvenida se va de inmediato.
+4. Sin ruta, pide que te llamen: pantalla completa. Contesta con el joystick a la izquierda.
+5. Con una ruta activa, que te llamen otra vez: el mapa **no** se tapa.
+6. Mira si el video se congela o parpadea al entrar y salir cada pantalla. Es el riesgo principal.
+7. Si algo falla: apaga el interruptor y sigue usando la app normal. Guarda el registro desde Ajustes.
+
+## Fase 2: menú en arco (borrador)
+Hay que resolver primero qué botón lo abre, porque el joystick ya maneja mapa, música y llamadas, y mientras el anillo de maniobras está oculto el tablero deja de enviar algunos botones. Eso se prueba en la moto antes de diseñar.
+
+## Fase 3 (borrador)
+- **Música:** carátula, canción y artista. REau ya recibe esos datos de Android Auto.
+- **Velocímetro y panel de viaje:** falta decidir la fuente. La velocidad del tablero ya se ve abajo, así que solo vale la pena si agrega algo (promedio, máxima, altura).
+
+## Mantener el fork al día
+`git remote add original https://github.com/Murkiriel/reau`, luego `git fetch original` y combinar en una rama aparte. Royal Enfield ya le pidió a otro proyecto (OpenDash) retirar el protocolo, así que conviene conservar esta copia.

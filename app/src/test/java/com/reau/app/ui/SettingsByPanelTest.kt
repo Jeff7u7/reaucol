@@ -75,8 +75,8 @@ class SettingsByPanelTest {
     fun `the group of the dash's lines has them all in the dash mode and four in the pod mode`() {
         assertEquals(
             listOf(
-                "dash_phone_status", "dash_caller", "dash_music", "dash_album_art", "dash_maneuver_ring", "dash_volume_card", "dash_call_card", "driving_side", "no_dash_stop",
-                "spoken_alerts",
+                "dash_phone_status", "dash_caller", "dash_music", "dash_album_art", "dash_maneuver_ring", "dash_volume_card", "dash_call_card",
+                "dash_full_scenes", "driving_side", "no_dash_stop", "spoken_alerts",
             ),
             onDashRows(s, {}, pod = false).map { it.tag },
         )

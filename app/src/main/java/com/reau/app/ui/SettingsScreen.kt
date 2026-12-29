@@ -279,6 +279,12 @@ internal fun onDashRows(s: REauSettings, change: (REauSettings) -> Unit, pod: Bo
             change(s.copy(callCard = it))
         }
     },
+    // REau's own full screens (the welcome, a call with no route, the rain on its way): read many times a second (LiveSides.sceneNow), so it counts at once.
+    ModeRow("dash_full_scenes", Serves.DASH) {
+        SettingSwitch(R.string.full_scenes_title, R.string.full_scenes_sub, R.string.full_scenes, s.fullScenes, "dash_full_scenes", now = true) {
+            change(s.copy(fullScenes = it))
+        }
+    },
     // The side of the road, for the arrows Android Auto gives no direction or side to (a roundabout without one, a U-turn): automatic or chosen.
     ModeRow("driving_side", Serves.BOTH) { DrivingSideChoice(s, change) },
     ModeRow("no_dash_stop", Serves.BOTH) { NoDashStop(s, change, pod) },

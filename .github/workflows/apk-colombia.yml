@@ -1,0 +1,108 @@
+# APK de prueba del fork: compila "REau Dev" y lo publica en un prelanzamiento de este mismo repositorio, para bajarlo desde el celular.
+# Las pruebas corren aparte: un APK publicado puede tener pruebas en rojo, y la nota lo recuerda.
+name: APK Colombia
+
+on:
+  push:
+    branches: ["colombia/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apk-colombia-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.console=plain
+
+jobs:
+  apk:
+    name: Compilar y publicar el APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      # La misma llave de prueba en cada compilación: sin ella Android no deja instalar una versión sobre la anterior.
+      # Si GitHub borra el caché (7 días sin uso) nace otra, y toca desinstalar REau Dev una vez.
+      - name: Recuperar la llave de prueba
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ~/.android/debug.keystore
+          key: llave-de-prueba-v1
+
+      - name: Crear la llave de prueba si no existe
+        run: |
+          mkdir -p ~/.android
+          [ -f ~/.android/debug.keystore ] || keytool -genkeypair -keystore ~/.android/debug.keystore -storetype JKS \
+            -alias androiddebugkey -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10950 -dname "CN=Android Debug,O=Android,C=US"
+
+      - run: bash scripts/dev/gradle_rede_ci.sh
+
+      - name: Compilar
+        env:
+          ANDROID_USER_HOME: /home/runner/.android
+        run: |
+          python3 -B scripts/dev/gradle_retry.py ./gradlew --console=plain --max-workers=2 :app:assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk REau-Colombia.apk
+          sha256sum REau-Colombia.apk
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: REau-Colombia
+          path: REau-Colombia.apk
+          retention-days: 30
+
+      - name: Publicar para bajarlo desde el celular
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RAMA: ${{ github.ref_name }}
+        run: |
+          printf '%s\n\n%s\n\n%s\n' \
+            "Versión de prueba, modificada a partir de REau 0.5.0 (AGPL-3.0). Se instala como **REau Dev**, al lado de REau." \
+            "Rama \`$RAMA\`, código exacto: https://github.com/$GH_REPO/tree/$GITHUB_SHA" \
+            "Sin garantía. Pruébala primero con la moto detenida. Revisa en Actions que las pruebas estén en verde." > notas.md
+          gh release view colombia-prueba >/dev/null 2>&1 ||
+            gh release create colombia-prueba --prerelease --target "$GITHUB_SHA" --title "REau Colombia (prueba)" --notes-file notas.md
+          gh release upload colombia-prueba REau-Colombia.apk --clobber
+          gh release edit colombia-prueba --prerelease --notes-file notas.md
+
+  pruebas:
+    name: Pruebas, lint y detekt
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+      - run: bash scripts/dev/gradle_rede_ci.sh
+      - name: Pruebas, detekt y lint
+        run: python3 -B scripts/dev/gradle_retry.py ./gradlew --console=plain --max-workers=2 --continue :app:testDebugUnitTest :app:detekt :app:lintDebug
+      - name: Guardar los diseños y los informes
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: disenos-e-informes
+          path: |
+            app/build/scenes/
+            app/build/reports/
+          if-no-files-found: ignore
+          retention-days: 14

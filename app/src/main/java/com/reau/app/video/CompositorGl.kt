@@ -90,6 +90,11 @@ internal class CompositorGl {
     private var callW = 0
     private var callH = 0
 
+    // REau's full screen (SceneInk): the same program, a texture of its own, made with the first one shown.
+    private var sceneTexture = 0
+    private var sceneW = 0
+    private var sceneH = 0
+
     // The info ring (InfoRingInk): the same program, a texture of its own.
     private var ringTexture = 0
     private var ringW = 0
@@ -319,6 +324,33 @@ internal class CompositorGl {
         callH = bitmap.height
     }
 
+    /** The picture of REau's full screen ([SceneInk.render]), or null for none; copied at once, as [setOverlay] does. Drawn by [drawScene]. */
+    fun setScene(bitmap: Bitmap?) {
+        if (bitmap == null) {
+            sceneW = 0
+            sceneH = 0
+            return
+        }
+        if (overlayProgram == 0) initOverlay()
+        if (sceneTexture == 0) sceneTexture = newOverlayTexture()
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, sceneTexture)
+        GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bitmap, 0)
+        sceneW = bitmap.width
+        sceneH = bitmap.height
+    }
+
+    /** One more texture for [drawQuad], with the same filters as the ones of [initOverlay]. */
+    private fun newOverlayTexture(): Int {
+        val ids = IntArray(1)
+        GLES20.glGenTextures(1, ids, 0)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, ids[0])
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE)
+        return ids[0]
+    }
+
     /** The picture of the info ring ([InfoRingInk.render]), or null for none; copied at once, as [setOverlay] does. */
     fun setRing(bitmap: Bitmap?) {
         if (bitmap == null) {
@@ -451,6 +483,9 @@ internal class CompositorGl {
 
     /** Lays the call card at the top of the frame, over what [draw] drew. Nothing without a picture from [setCallCard]. */
     fun drawCallCard() = drawQuad(callTexture, callW, callH, CallCardLayout.X, CallCardLayout.Y)
+
+    /** Lays REau's full screen over the whole frame, the picture of Android Auto not seen under it. Nothing without a picture from [setScene]. */
+    fun drawScene() = drawQuad(sceneTexture, sceneW, sceneH, 0, 0)
 
     /** Lays the info ring on the right of the frame, over what [draw] drew. Nothing without a picture from [setRing]. */
     fun drawRing() = drawQuad(ringTexture, ringW, ringH, if (ringInPlace) InfoRingSpot.PLACE_X else InfoRingSpot.X, InfoRingSpot.Y)

@@ -264,6 +264,11 @@ data class REauSettings(
      */
     val callCard: Boolean = true,
     /**
+     * REau's own full screens on the dash's video ([com.reau.app.scene.Scene]): the welcome, a call that rings with no route going on and the rain on its way.
+     * On by default; the call's needs [callCard], the rain's the weather. Read many times a second, so a change counts at once.
+     */
+    val fullScenes: Boolean = true,
+    /**
      * A minute after the joystick, one touch takes Android Auto's blue focus
      * away ([com.reau.app.aa.FocusClearer]); on by default. Taken at the next start.
      */

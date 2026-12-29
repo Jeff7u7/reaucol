@@ -117,7 +117,8 @@ object LiveTuning {
             before.infoRingData != after.infoRingData || before.infoRingCarousel != after.infoRingCarousel ||
             before.infoRingSeconds != after.infoRingSeconds || before.infoRingInPlace != after.infoRingInPlace ||
             before.infoTitle != after.infoTitle ||
-            before.maneuverRing != after.maneuverRing || before.volumeCard != after.volumeCard || before.callCard != after.callCard
+            before.maneuverRing != after.maneuverRing || before.volumeCard != after.volumeCard || before.callCard != after.callCard ||
+            before.fullScenes != after.fullScenes
 
     /**
      * What a stream to the dash is made with. [frameSize] is the encoder's picture: it is fixed for the whole stream (a change of size needs a

@@ -187,6 +187,9 @@ class DashCompositor(private val log: (String) -> Unit) {
     /** What the call card says on the dash's video now, or null for none. */
     private var callCard: com.reau.app.dash.CallNotice? = null
 
+    /** REau's full screen on the dash's video now, or null for Android Auto's picture. */
+    private var scene: com.reau.app.scene.Scene? = null
+
     /** What the info ring draws on the dash's video now, or null for no ring. */
     private var infoRing: com.reau.app.weather.RingFrame? = null
 
@@ -562,6 +565,29 @@ class DashCompositor(private val log: (String) -> Unit) {
         redrawSoon()
     }
 
+    /**
+     * Shows REau's full screen ([wanted]) in the place of Android Auto's picture from the next frame; null gives the picture back. Drawn once into a texture (here, on the GL
+     * thread); the same scene again does nothing, and a change is drawn at once ([redrawSoon]). One that cannot be drawn is told and the picture stays.
+     */
+    fun setScene(wanted: com.reau.app.scene.Scene?) = onGlThread(wait = false) {
+        if (wanted == scene) return@onGlThread
+        scene = wanted
+        runCatching {
+            if (wanted == null) {
+                gl.setScene(null)
+            } else {
+                val picture = SceneInk.render(wanted)
+                gl.setScene(picture)
+                picture.recycle()
+            }
+        }.onFailure {
+            scene = null
+            gl.setScene(null)
+            log("compositor: the full screen failed and is off: $it")
+        }
+        redrawSoon()
+    }
+
     /** Lays the info ring in the place of the dash's manoeuvre bubble ([inPlace]) or on the right; drawn again at once. */
     fun setInfoRingPlace(inPlace: Boolean) = onGlThread(wait = false) {
         if (gl.ringInPlace == inPlace) return@onGlThread
@@ -870,6 +896,13 @@ class DashCompositor(private val log: (String) -> Unit) {
         (if (repeat) repeated else drawn).incrementAndGet()
     }
 
+    /** With a full screen of REau's on, only it, the volume card and the badge that says Android Auto is missing or stuck are drawn: the rest speaks of a map that is not seen. */
+    private fun drawFullScreen() {
+        gl.drawScene()
+        if (volumeCard != null) gl.drawVolumeCard()
+        if (staleBadge != null) gl.drawBadge()
+    }
+
     /** What goes over the picture, in this order: the info ring, then the legend, the volume card and the call card as [OverlayRules] says, and the stuck-picture badge on top. */
     private fun drawNotices() {
         if (infoRing != null) gl.drawRing()
@@ -895,7 +928,7 @@ class DashCompositor(private val log: (String) -> Unit) {
             gl.fillBlack(cover)
             if (overlay.on) gl.drawOverlay(overlay.x, overlay.y)
             if (buttonOverlay.on) gl.drawButton(buttonOverlay.x, buttonOverlay.y)
-            drawNotices()
+            if (scene != null) drawFullScreen() else drawNotices()
         }
         // Over everything, on the dash's output only, stamped as late as possible before the frame is posted.
         msClock.draw()

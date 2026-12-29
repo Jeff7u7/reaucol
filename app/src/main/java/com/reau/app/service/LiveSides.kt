@@ -650,6 +650,9 @@ internal class LiveSides(
 
     override fun endLockPill() = lockGate.end()
 
+    // REau's full screens on the dash's video ([com.reau.app.scene.Scene]): when each one shows. Asked by a loop of the init block, dismissed by any press of the joystick.
+    private val scenes = com.reau.app.scene.SceneDirector()
+
     // The call card on the dash's video ([com.reau.app.dash.CallCards], [CallCardFeed]): follows Android Auto's word of the calls whatever the switch says; the switch only
     // decides whether it is drawn and whether the dash is still sent the call.
     private val callCard = CallCardFeed(
@@ -659,6 +662,25 @@ internal class LiveSides(
 
     /** What the call card's feed wants on the glass: nothing in the wallpaper mode, else it goes through the pill ([WallpaperOverlays]). */
     private fun callCardShown(notice: com.reau.app.dash.CallNotice?) = batteryPill.callChanged(WallpaperOverlays.drawn(wallpaper, notice))
+
+    /** The full screen to show now, or null for Android Auto's picture ([com.reau.app.scene.SceneDirector]). */
+    private fun sceneNow(): com.reau.app.scene.Scene? {
+        val guidance = guidanceNow
+        val location = tuned?.useLocation == true
+        return scenes.scene(
+            com.reau.app.scene.SceneDirector.Look(
+                nowMs = com.reau.app.util.MonotonicClock.nowMs(),
+                on = started && tuned?.fullScenes == true,
+                streaming = session.state.value == com.reau.app.dash.DashState.STREAMING && loops.loop != null,
+                routeActive = guidance.active,
+                maneuverM = guidance.distanceToManeuverMeters,
+                call = callCard.now(),
+                ringing = SceneFeed.ringing(appContext),
+                welcome = { SceneFeed.welcome(appContext, location) },
+                rain = { if (tuned?.weatherWanted == true) SceneFeed.rain(appContext, location) else null },
+            ),
+        )
+    }
 
     /** The switch of the call card ([com.reau.app.settings.REauSettings.callCard]): the session stops sending the dash the call (and clears what it sent), the joystick has the call's keys for it. */
     private fun callCardSwitch(on: Boolean) {
@@ -870,6 +892,19 @@ internal class LiveSides(
                 delay(InfoRingFeed.pollMs(ringWanted))
             }
         }
+        // REau's full screens (behind their switch, never over the rider's wallpaper): the director says which one, the compositor draws it only when it changes.
+        if (setup.card == null && setup.settings != null) scope.launch {
+            var last: com.reau.app.scene.Scene? = null
+            while (isActive) {
+                val scene = runCatching { sceneNow() }.getOrNull()
+                if (scene != last) {
+                    last = scene
+                    RideDiagnostics.log("scene", scene?.let { "full screen: ${it::class.simpleName}" } ?: "full screen: none, the map is back")
+                    compositor.setScene(scene)
+                }
+                delay(SceneFeed.POLL_MS)
+            }
+        }
         // The app menu's own fit, as Android Auto changes screen (the first value is the screen now)
         val follower = FitFollower({ tuned?.let(::inStreamArea) }, ::remap) { RideDiagnostics.log("projection", it) }
         if (setup.card == null) scope.launch { com.reau.app.aa.AaScreens.watch.crop.drop(1).collect { follower.on(it); session.ringFollowsScreen(it) } }
@@ -1000,6 +1035,7 @@ internal class LiveSides(
             echoAndLegend(press, joystick, context, volumeEcho)
             if (com.reau.app.aa.FocusClearer.toAndroidAuto(press.sent)) focus.inputSent(android.os.SystemClock.elapsedRealtime())
             releaseHeldSide()
+            scenes.dismiss()
             val call = runCatching { joystick.callForLog().name }.getOrDefault("?")
             if (!JoystickMap.knowsCode(event)) com.reau.app.data.ProjectionSummary.current.unknownButton(event.code)
             RideDiagnostics.log("dash", JoystickMap.logLine(event::class.simpleName.orEmpty(), event.code, press.lines, call))

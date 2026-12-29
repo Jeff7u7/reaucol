@@ -412,8 +412,32 @@ object InfoRing {
     private fun isPrecipitating(icon: RingIcon) = icon in setOf(RingIcon.DRIZZLE, RingIcon.RAIN, RingIcon.SNOW, RingIcon.THUNDER)
 
     private fun minutesText(inMin: Int, real: Boolean, words: RingWords, lead: String): List<RingText> {
-        val shown = if (real) inMin.toString() else words.approx + (((inMin + ROUND_TO_MIN / 2) / ROUND_TO_MIN) * ROUND_TO_MIN).coerceAtLeast(ROUND_TO_MIN)
-        return listOf(RingText(lead, false), RingText(shown, true), RingText(words.minutes, false))
+        return listOf(RingText(lead, false), RingText(minutesShown(inMin, real, words.approx), true), RingText(words.minutes, false))
+    }
+
+    /** Minutes as they may be said: whole where the quarters are [real], else a round number after [approx]. */
+    private fun minutesShown(inMin: Int, real: Boolean, approx: String): String =
+        if (real) inMin.toString() else approx + (((inMin + ROUND_TO_MIN / 2) / ROUND_TO_MIN) * ROUND_TO_MIN).coerceAtLeast(ROUND_TO_MIN)
+
+    /**
+     * What the rain does in the next hour, for REau's full screens ([com.reau.app.scene.Scene]), by the very rules of the ring's rain page: [falling] now, or starting in
+     * [startsIn] minutes (as they may be said: "20", "~20"), or neither. [quarters]: the rain of each quarter of the next hour in mm, the one now first.
+     */
+    data class RainOutlook(val falling: Boolean, val startsIn: String?, val quarters: List<Double>)
+
+    /** The outlook now, or null with no forecast, one too old ([WeatherKeeper.USABLE_MS]) or one with no quarters. */
+    fun rainOutlook(snapshot: WeatherKeeper.Snapshot?, wallNowMs: Long, monoNowMs: Long, place: DayNight.Place?): RainOutlook? {
+        val usable = snapshot?.takeIf { it.ageMs(wallNowMs, monoNowMs) <= WeatherKeeper.USABLE_MS } ?: return null
+        val now = localNow(usable, wallNowMs, monoNowMs) ?: return null
+        val coming = quarters(usable.forecast).filter { it.end.isAfter(now) }.take(QUARTERS_PER_HOUR)
+        if (coming.isEmpty()) return null
+        val real = hasRealQuarters(place)
+        val rain = rain(usable.forecast, now, real)
+        return RainOutlook(
+            falling = rain is Rain.Falling,
+            startsIn = (rain as? Rain.Starts)?.let { minutesShown(it.inMin, real, approx = "~") },
+            quarters = coming.map { it.mm ?: 0.0 },
+        )
     }
 
     private fun uvTone(uv: Double): RingTone = when {
