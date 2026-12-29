@@ -39,6 +39,15 @@ Se apaga en Ajustes → **Pantallas completas de REau en el tablero**.
 6. Mira si el video se congela o parpadea al entrar y salir cada pantalla. Es el riesgo principal.
 7. Si algo falla: apaga el interruptor y sigue usando la app normal. Guarda el registro desde Ajustes.
 
+### Voz y música (ya viene en REau, falta probarlo)
+REau pasa la voz del micrófono del casco a Gemini en Android Auto. No hay que programar nada para pedir música.
+1. Casco emparejado con el celular **antes** de encender la proyección. Permiso de micrófono concedido e interruptor "Gemini" activo.
+2. En el tablero, modo multimedia, joystick **abajo**: se abre Gemini.
+3. "Pon [canción] en YouTube Music", "Pon música de [artista] en YouTube Music" y la versión en aleatorio.
+4. Anotar qué órdenes entiende y si YouTube Music pide Premium.
+
+Descartado por ahora: palabra de activación propia por el micrófono del casco. Obliga a tener el micrófono Bluetooth siempre abierto, y en ese modo la música suena con calidad de llamada.
+
 ## Fase 2: menú en arco (borrador)
 Hay que resolver primero qué botón lo abre, porque el joystick ya maneja mapa, música y llamadas, y mientras el anillo de maniobras está oculto el tablero deja de enviar algunos botones. Eso se prueba en la moto antes de diseñar.
 
