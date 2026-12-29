@@ -589,7 +589,7 @@ class DashCompositor(private val log: (String) -> Unit) {
     }
 
     /** A frame of the phone's own screen for [com.reau.app.scene.Scene.Video], recycled here; thrown away when that is no longer the screen shown (the bike moved). */
-    fun showVideoFrame(frame: Bitmap) = onGlThread(wait = false) {
+    fun showVideoFrame(frame: android.graphics.Bitmap) = onGlThread(wait = false) {
         if (scene == com.reau.app.scene.Scene.Video) {
             gl.setScene(frame)
             redrawSoon()

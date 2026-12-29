@@ -1115,7 +1115,7 @@
     <string name="full_scenes_sub">Boas-vindas, chamada recebida e chuva a caminho</string>
     <string name="full_scenes">Por alguns segundos uma tela grande ocupa o lugar do mapa: as boas-vindas, quem está ligando e a chuva que vem aí. Com uma rota em andamento a chamada nunca cobre o mapa, e a chuva só aparece com a próxima manobra a mais de 1 km. Qualquer toque no joystick tira as boas-vindas ou a chuva.</string>
     <string name="music_screen_title">Tela da música no painel</string>
-    <string name="music_screen">Por 8 segundos, quando a música muda, o painel a mostra em tamanho grande: a capa, só o texto ou a capa na tela inteira. Com rota, só se a próxima manobra estiver a mais de 1 km. Precisa de “Tocando agora” ligado.</string>
+    <string name="music_screen">Por 8 segundos, quando a música muda, o painel a mostra em tamanho grande: a capa, só o texto ou a capa na tela inteira. Com rota, só se a próxima manobra estiver a mais de 1 km. Precisa de “Música tocando” ligado.</string>
     <string name="music_screen_off">Não</string>
     <string name="music_screen_cover">Capa</string>
     <string name="music_screen_words">Texto</string>
