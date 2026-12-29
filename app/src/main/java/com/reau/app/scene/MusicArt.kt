@@ -52,8 +52,8 @@ internal object MusicArt {
         add(words(s.example, MID, 208f, 20f, 226f, ASH))
     }
 
-    private const val MICROPHONE = "M12 2C10.3 2 9 3.3 9 5L9 11C9 12.7 10.3 14 12 14C13.7 14 15 12.7 15 11L15 5C15 3.3 13.7 2 12 2Z" +
-        "M5.5 11L7.3 11C7.3 13.6 9.4 15.7 12 15.7C14.6 15.7 16.7 13.6 16.7 11" +
+    private const val MICROPHONE = "M12 2C10.3 2 9 3.3 9 5L9 11C9 12.7 10.3 14 12 14C13.7 14 15 12.7 15 11L15 5C15 3.3 13.7 2 12 2Z " +
+        "M5.5 11L7.3 11C7.3 13.6 9.4 15.7 12 15.7C14.6 15.7 16.7 13.6 16.7 11 " +
         "L18.5 11C18.5 14.3 16.1 17 12.9 17.4L12.9 21L11.1 21L11.1 17.4C7.9 17 5.5 14.3 5.5 11Z"
     private const val TRACK = 0xFF3A3D42.toInt()
     private const val WHOLE_SHADE = 0.62f

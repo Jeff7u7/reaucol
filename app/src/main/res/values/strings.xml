@@ -1162,10 +1162,10 @@
     <string name="music_screen_whole">Full</string>
     <string name="dash_video_title">Phone video on the dash</string>
     <string name="dash_video_sub">Only with the bike stopped</string>
-    <string name="dash_video">Shows the phone’s screen on the dash while the bike is stopped, for example a video in full screen with the phone on its side. The whole phone screen is shown, notifications too. It needs the precise location: with no GPS speed, with a route going on, or the moment the bike moves, the video goes away. Android asks each time you turn it on. At most 6 pictures a second, so it looks jumpy.</string>
+    <string name="dash_video">Shows the whole phone screen on the dash, notifications too, while the bike is stopped; for a video, open it in full screen with the phone on its side. It goes away as soon as the bike moves, with a route going on or with no GPS speed, so it needs the precise location. Android asks each time you turn it on, and at most 6 pictures a second reach the dash, so it looks jumpy.</string>
     <string name="dash_video_stop">Stop</string>
     <string name="perm_media_projection_title">Share the phone’s screen</string>
-    <string name="perm_media_projection_why">Only for the phone’s video on the dash with the bike stopped. Android asks you each time, and nothing is recorded or leaves the phone except to the dash.</string>
+    <string name="perm_media_projection_why">Only for the phone’s video on the dash with the bike stopped: Android asks each time, nothing is recorded and nothing goes anywhere but to the dash.</string>
     <string name="scene_morning">Good morning</string>
     <string name="scene_afternoon">Good afternoon</string>
     <string name="scene_evening">Good evening</string>

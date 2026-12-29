@@ -95,6 +95,9 @@ jobs:
       - run: bash scripts/dev/gradle_rede_ci.sh
       - name: Pruebas, detekt y lint
         run: python3 -B scripts/dev/gradle_retry.py ./gradlew --console=plain --max-workers=2 --continue :app:testDebugUnitTest :app:detekt :app:lintDebug
+      - name: Mostrar lo que encontró lint
+        if: failure()
+        run: cat app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt || true
       - name: Guardar los diseños y los informes
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0

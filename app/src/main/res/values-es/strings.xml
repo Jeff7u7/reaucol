@@ -1123,10 +1123,10 @@
     <string name="music_screen_whole">Completa</string>
     <string name="dash_video_title">Video del celular en el tablero</string>
     <string name="dash_video_sub">Solo con la moto detenida</string>
-    <string name="dash_video">Muestra la pantalla del celular en el tablero mientras la moto está detenida, por ejemplo un video en pantalla completa con el celular acostado. Se ve toda la pantalla, también las notificaciones. Necesita la ubicación precisa: sin velocidad del GPS, con una ruta en marcha o apenas la moto se mueve, el video se quita. Android pregunta cada vez que lo enciendes. Máximo 6 imágenes por segundo, así que se ve a saltos.</string>
+    <string name="dash_video">Muestra toda la pantalla del celular en el tablero, también las notificaciones, mientras la moto está detenida; para un video, ábrelo en pantalla completa con el celular acostado. Se quita apenas la moto se mueve, con una ruta en marcha o sin velocidad del GPS, así que necesita la ubicación precisa. Android pregunta cada vez que lo enciendes, y al tablero llegan máximo 6 imágenes por segundo, así que se ve a saltos.</string>
     <string name="dash_video_stop">Detener</string>
     <string name="perm_media_projection_title">Compartir la pantalla del teléfono</string>
-    <string name="perm_media_projection_why">Solo para el video del celular en el tablero con la moto detenida. Android te pregunta cada vez, y nada se graba ni sale del teléfono salvo hacia el tablero.</string>
+    <string name="perm_media_projection_why">Solo para el video del celular en el tablero con la moto detenida: Android pregunta cada vez, nada se graba y nada sale salvo hacia el tablero.</string>
     <string name="scene_morning">Buenos días</string>
     <string name="scene_afternoon">Buenas tardes</string>
     <string name="scene_evening">Buenas noches</string>
