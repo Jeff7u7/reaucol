@@ -36,6 +36,8 @@ internal object SceneSvg {
             "<path d=\"M${at(m.start)} A${m.r} ${m.r} 0 ${if (m.sweep > 180) 1 else 0} 1 ${at(m.start + m.sweep)}\" fill=\"none\" stroke=\"${m.color.hex()}\" " +
                 "stroke-width=\"${m.width}\" stroke-linecap=\"round\"/>"
         }
+        is Picture -> "<g class=\"picture\" data-shade=\"${m.shade}\"><rect x=\"${m.left}\" y=\"${m.top}\" width=\"${m.right - m.left}\" height=\"${m.bottom - m.top}\" " +
+            "rx=\"${m.radius}\" fill=\"${SceneArt.WINE_DEEP.hex()}\"/></g>"
         is Mark.Words -> {
             val fit = SceneText.fit(m) { text, size -> widthOf(m, text, size) }
             "<text x=\"${m.x}\" y=\"${m.y}\" font-family=\"Roboto, sans-serif\" font-size=\"${fit.size}\" font-weight=\"${if (m.bold) 700 else 400}\" " +

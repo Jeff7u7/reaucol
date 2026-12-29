@@ -10,7 +10,8 @@ Punto de partida: REau 0.5.0 (`07ddd0a`). Referencia de ideas: el video de REAut
 |---|---|---|
 | 1 | Bienvenida, llamada entrante y lluvia en pantalla completa | Código listo. Falta compilar el APK y probar en la moto |
 | 2 | Menú en arco para moverse con el joystick | Por diseñar |
-| 3 | Música, velocímetro y panel de viaje | Por diseñar |
+| 3A | Pantalla de música y voz propia | Diseño listo (`fork/diseno/musica.md`), dibujo programado y sin conectar. Falta el visto bueno |
+| 3B | Velocímetro y panel de viaje | Por diseñar |
 | 4 | Rodada en grupo y video del viaje | Sin compromiso: la primera necesita un servidor y compartir ubicación, la segunda es casi otra app |
 
 ## Fase 1
@@ -41,6 +42,7 @@ Se apaga en Ajustes → **Pantallas completas de REau en el tablero**.
 
 ### Voz y música (ya viene en REau, falta probarlo)
 REau pasa la voz del micrófono del casco a Gemini en Android Auto. No hay que programar nada para pedir música.
+**Resultado de Jef (29/12): Gemini da error.** Falta ver el mensaje exacto en el registro.
 1. Casco emparejado con el celular **antes** de encender la proyección. Permiso de micrófono concedido e interruptor "Gemini" activo.
 2. En el tablero, modo multimedia, joystick **abajo**: se abre Gemini.
 3. "Pon [canción] en YouTube Music", "Pon música de [artista] en YouTube Music" y la versión en aleatorio.
@@ -52,7 +54,7 @@ Descartado por ahora: palabra de activación propia por el micrófono del casco.
 Hay que resolver primero qué botón lo abre, porque el joystick ya maneja mapa, música y llamadas, y mientras el anillo de maniobras está oculto el tablero deja de enviar algunos botones. Eso se prueba en la moto antes de diseñar.
 
 ## Fase 3 (borrador)
-- **Música:** carátula, canción y artista. REau ya recibe esos datos de Android Auto.
+- **Música y voz:** ver `fork/diseno/musica.md` y `fork/adr/002-voz-y-video.md`.
 - **Velocímetro y panel de viaje:** falta decidir la fuente. La velocidad del tablero ya se ve abajo, así que solo vale la pena si agrega algo (promedio, máxima, altura).
 
 ## Mantener el fork al día

@@ -16,6 +16,24 @@ sealed interface Scene {
 
     /** Rain on its way: the headline with the minutes, how hard, and each quarter of the next hour in mm ([quarters], the first is the one now). */
     data class Rain(val title: String, val strength: String, val quarters: List<Double>, val now: String, val later: String) : Scene
+
+    /** The song that plays, in the rider's [style]; [progress] from 0 to 1, null when Android Auto does not say it, and [cover] null for a song with no picture. */
+    data class Music(
+        val song: String, val artist: String, val style: MusicStyle, val progress: Float?, val cover: Cover?, val accent: Int = SceneArt.WINE,
+    ) : Scene
+
+    /** REau listens to the rider: what can be said ([prompt], [example]) and, as it is understood, what was [heard]. */
+    data class Listening(val prompt: String, val example: String, val heard: String?) : Scene
+}
+
+/** How the song's screen looks: the picture in the middle, the words alone, or the picture over the whole glass. */
+enum class MusicStyle { COVER, WORDS, WHOLE }
+
+/** A song's picture as Android Auto gives it. Two with the same bytes are the same picture. */
+class Cover(val bytes: ByteArray) {
+    override fun equals(other: Any?): Boolean = other is Cover && other.bytes.contentEquals(bytes)
+
+    override fun hashCode(): Int = bytes.contentHashCode()
 }
 
 /** The first letter (or digit) of [name] for the call's circle, in capitals; null when it has none (a private number, an emoji alone). */

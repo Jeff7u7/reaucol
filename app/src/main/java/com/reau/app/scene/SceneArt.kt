@@ -26,6 +26,9 @@ sealed interface Mark {
     ) : Mark
 }
 
+/** The song's picture ([cover]; null: a plain plate) cut to fill the box, darkened by [shade] (0 to 1) so that words can go over it. */
+data class Picture(val cover: Cover?, val left: Float, val top: Float, val right: Float, val bottom: Float, val radius: Float, val shade: Float) : Mark
+
 /** The letters [Mark.Words] end up with. */
 internal object SceneText {
     data class Fit(val text: String, val size: Float)
@@ -61,16 +64,18 @@ object SceneArt {
     const val RAIN = 0xFF6DB6EA.toInt()
     const val RAIN_DEEP = 0xFF20394C.toInt()
 
-    private const val MID = DashGlass.CENTER_X.toFloat()
+    internal const val MID = DashGlass.CENTER_X.toFloat()
 
     fun of(scene: Scene): List<Mark> = when (scene) {
         is Scene.Welcome -> welcome(scene)
         is Scene.Call -> call(scene)
         is Scene.Rain -> rain(scene)
+        is Scene.Music -> MusicArt.music(scene)
+        is Scene.Listening -> MusicArt.listening(scene)
     }
 
     @Suppress("LongParameterList") // the text, its place, its room and its look
-    private fun words(text: String, x: Float, y: Float, size: Float, maxW: Float, color: Int, bold: Boolean = false): Mark.Words =
+    internal fun words(text: String, x: Float, y: Float, size: Float, maxW: Float, color: Int, bold: Boolean = false): Mark.Words =
         Mark.Words(text, x, y, size, size * SMALLEST, maxW, color, bold)
 
     /** The wine line follows the edge of the glass, as a horizon over the road. */
@@ -131,7 +136,7 @@ object SceneArt {
     const val QUARTERS = 4
 
     private const val SMALLEST = 0.7f
-    private const val RIM_IN = 18f
+    internal const val RIM_IN = 18f
     private const val FACE_Y = 88f
     private const val LEFT_X = 124f
     private const val SIDE_Y = 100f

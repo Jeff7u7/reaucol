@@ -19,6 +19,11 @@ class SceneArtTest {
         "llamada" to Scene.Call("Camila", "Llamada entrante", dialing = false, answer = "Atender", decline = "Rechazar"),
         "llamada-sin-joystick" to Scene.Call("+57 300 000 0000", "Llamada entrante", dialing = false, answer = null, decline = null),
         "llamada-nombre-largo" to Scene.Call("Maria Eduarda da Silva Santos", "Llamando…", dialing = true, answer = null, decline = null),
+        "musica-caratula" to Scene.Music("Noche en la vía", "Los Nocturnos", MusicStyle.COVER, 0.4f, null),
+        "musica-letra" to Scene.Music("Noche en la vía", "Los Nocturnos", MusicStyle.WORDS, 0.4f, null),
+        "musica-completa" to Scene.Music("Noche en la vía", "Los Nocturnos", MusicStyle.WHOLE, 0.4f, null),
+        "musica-sin-datos" to Scene.Music("Una canción con un nombre larguísimo (versión en vivo)", "", MusicStyle.COVER, null, null),
+        "voz" to Scene.Listening("Te escucho", "“Pon rock en español”", null),
         "lluvia" to Scene.Rain("Lluvia en ~20 min", "Lluvia moderada", listOf(0.0, 0.3, 1.4, 2.4), "ahora", "1 h"),
     )
 
@@ -29,6 +34,8 @@ class SceneArtTest {
     /** The most room a mark can take: a text may fill all its width. The rim's arcs are ornament, on the edge on purpose. */
     private fun boxOf(mark: Mark): Box? = when (mark) {
         is Mark.Arc -> null
+        // The whole glass is the picture's on purpose; a smaller one is measured as anything else.
+        is Picture -> Box(mark.left, mark.top, mark.right, mark.bottom).takeIf { mark.right - mark.left < DashGlass.FRAME_W }
         is Mark.Disc -> round(mark.x, mark.y, mark.r)
         is Mark.Ring -> round(mark.x, mark.y, mark.r + mark.width / 2)
         is Mark.Bar -> Box(mark.left, mark.top, mark.right, mark.bottom)
