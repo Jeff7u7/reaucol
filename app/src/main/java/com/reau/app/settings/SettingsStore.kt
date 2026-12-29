@@ -350,6 +350,7 @@ class SettingsStore(
             volumeCard = prefs.getBoolean(KEY_VOLUME_CARD, defaults.volumeCard),
             callCard = prefs.getBoolean(KEY_CALL_CARD, defaults.callCard),
             fullScenes = prefs.getBoolean(KEY_FULL_SCENES, defaults.fullScenes),
+            musicScreen = MusicScreen.entries.firstOrNull { it.name == prefs.getString(KEY_MUSIC_SCREEN, null) } ?: defaults.musicScreen,
             clearAaFocus = prefs.getBoolean(KEY_CLEAR_AA_FOCUS, defaults.clearAaFocus),
             dashMask = prefs.getBoolean(KEY_DASH_MASK, defaults.dashMask),
             spokenAlerts = prefs.getBoolean(KEY_SPOKEN_ALERTS, defaults.spokenAlerts),
@@ -500,6 +501,7 @@ class SettingsStore(
             putBoolean(KEY_VOLUME_CARD, s.volumeCard)
             putBoolean(KEY_CALL_CARD, s.callCard)
             putBoolean(KEY_FULL_SCENES, s.fullScenes)
+            putString(KEY_MUSIC_SCREEN, s.musicScreen.name)
             putBoolean(KEY_CLEAR_AA_FOCUS, s.clearAaFocus)
             putBoolean(KEY_DASH_MASK, s.dashMask)
             putBoolean(KEY_SPOKEN_ALERTS, s.spokenAlerts)
@@ -726,6 +728,7 @@ class SettingsStore(
         private const val KEY_VOLUME_CARD = "volumeCard"
         private const val KEY_CALL_CARD = "callCard"
         private const val KEY_FULL_SCENES = "fullScenes"
+        private const val KEY_MUSIC_SCREEN = "musicScreen"
         private const val KEY_CLEAR_AA_FOCUS = "clear_aa_focus"
 
         fun open(context: Context): SettingsStore {

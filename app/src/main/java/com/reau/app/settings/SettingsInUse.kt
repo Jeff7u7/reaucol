@@ -22,7 +22,7 @@ object SettingsInUse {
         "resumeAfterKill", "quietReaction", "strongerVideo", "containBigFrames", "tripperPod", "videoEncoder",
         "reactToStalledOutput", "googleHeadUnit",
         "answerCalls", "phoneTouch", "dashMusic", "dashCaller", "gemini",
-        "joystickProfile", "actionEcho", "joystickLegend", "volumeCard", "callCard", "fullScenes", "aaNewProtocol", "clearAaFocus", "dashMask",
+        "joystickProfile", "actionEcho", "joystickLegend", "volumeCard", "callCard", "fullScenes", "musicScreen", "aaNewProtocol", "clearAaFocus", "dashMask",
         "spokenAlerts",
         "statsOverlay", "buttonOverlay", "fpsTestCard", "fpsTestCardFps",
         "dashPhoneStatus", "dashAlbumArt", "dashWeather", "infoRing", "infoRingData", "infoRingCarousel", "infoRingSeconds",

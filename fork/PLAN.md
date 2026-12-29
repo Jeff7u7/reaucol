@@ -10,7 +10,7 @@ Punto de partida: REau 0.5.0 (`07ddd0a`). Referencia de ideas: el video de REAut
 |---|---|---|
 | 1 | Bienvenida, llamada entrante y lluvia en pantalla completa | Código listo. Falta compilar el APK y probar en la moto |
 | 2 | Menú en arco para moverse con el joystick | Por diseñar |
-| 3A | Pantalla de música y voz propia | Diseño listo (`fork/diseno/musica.md`), dibujo programado y sin conectar. Falta el visto bueno |
+| 3A | Pantalla de música y voz propia | Música y video con la moto detenida: programados, falta probarlos en la moto. Voz: pendiente |
 | 3B | Velocímetro y panel de viaje | Por diseñar |
 | 4 | Rodada en grupo y video del viaje | Sin compromiso: la primera necesita un servidor y compartir ubicación, la segunda es casi otra app |
 
@@ -39,6 +39,13 @@ Se apaga en Ajustes → **Pantallas completas de REau en el tablero**.
 5. Con una ruta activa, que te llamen otra vez: el mapa **no** se tapa.
 6. Mira si el video se congela o parpadea al entrar y salir cada pantalla. Es el riesgo principal.
 7. Si algo falla: apaga el interruptor y sigue usando la app normal. Guarda el registro desde Ajustes.
+
+### Música y video
+1. En Ajustes, "En el tablero", elige la pantalla de la canción: carátula, texto o completa.
+2. Cambia de canción. Debe verse 8 segundos.
+3. Con la moto detenida y sin ruta, enciende "Video del celular en el tablero" y acepta la pregunta de Android.
+4. Abre un video en pantalla completa con el celular acostado. Debe aparecer tras unos 5 segundos.
+5. Mueve la moto. El video debe quitarse solo, en unos 2 segundos como máximo, y dejar la canción.
 
 ### Voz y música (ya viene en REau, falta probarlo)
 REau pasa la voz del micrófono del casco a Gemini en Android Auto. No hay que programar nada para pedir música.

@@ -49,6 +49,8 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- The phone's own screen on the dash with the bike standing still (VideoShareService); Android asks the rider each time. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <!-- Android's dialog to leave REau out of battery optimization (the projection with the screen off). -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
@@ -136,6 +138,13 @@
             android:name=".service.ProjectionService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice|microphone|location" />
+        <service
+            android:name=".service.VideoShareService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection|location" />
+        <receiver
+            android:name=".service.VideoShareStop"
+            android:exported="false" />
         <!-- The logs zip handed to the app the rider picks in the share sheet. -->
         <provider
             android:name="androidx.core.content.FileProvider"

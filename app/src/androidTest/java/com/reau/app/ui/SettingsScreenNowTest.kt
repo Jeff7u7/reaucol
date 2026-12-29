@@ -55,6 +55,7 @@ class SettingsScreenNowTest {
         Row("dash_volume_card", "Aviso de volume no painel", "Volume notice on the dash"),
         Row("dash_call_card", "Aviso de chamada no painel", "Call notice on the dash"),
         Row("dash_full_scenes", "Telas cheias do REau no painel", "REau’s full screens on the dash"),
+        Row("dash_video", "Vídeo do celular no painel", "Phone video on the dash"),
         Row("dash_phone_status", "Estado do celular", "Phone status"),
         Row("dash_album_art", "Capa do álbum", "Album art"),
         Row("dash_maneuver_ring", "Anel de manobras", "Maneuver ring"),

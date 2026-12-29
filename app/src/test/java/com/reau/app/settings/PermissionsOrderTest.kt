@@ -44,7 +44,9 @@ class PermissionsOrderTest {
                 "CHANGE_NETWORK_STATE", "ACCESS_NETWORK_STATE", "ACCESS_WIFI_STATE", "CHANGE_WIFI_STATE", // the link to the dash
                 "WAKE_LOCK", "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS", // staying alive with the screen off
                 "FOREGROUND_SERVICE_LOCATION", // the Wi-Fi list behind another app, and the info ring's GPS card
-                "FOREGROUND_SERVICE_MICROPHONE", "MODIFY_AUDIO_SETTINGS", // only for Gemini
+                "FOREGROUND_SERVICE_MICROPHONE", // only for Gemini
+                "FOREGROUND_SERVICE_MEDIA_PROJECTION", // only for the phone's video with the bike standing still
+                "MODIFY_AUDIO_SETTINGS", // only for Gemini
             ),
             rowsOf(AppPermissions.Kind.INSTALL),
         )

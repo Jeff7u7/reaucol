@@ -1,6 +1,7 @@
 package com.reau.app.settings
 
 import com.reau.app.dash.DashConfig
+import com.reau.app.scene.MusicStyle
 import com.reau.app.video.FrameFit
 
 /**
@@ -14,6 +15,9 @@ enum class Fit {
     /** A part of the centre, [REauSettings.cropPercent] of the content, as large as the dome allows. */
     CROP,
 }
+
+/** The song's screen on the dash when the song changes ([com.reau.app.scene.Scene.Music]): none, or how it looks. */
+enum class MusicScreen(val style: MusicStyle?) { OFF(null), COVER(MusicStyle.COVER), WORDS(MusicStyle.WORDS), WHOLE(MusicStyle.WHOLE) }
 
 /** Where Android Auto's sound goes while the browser switch is on: the phone only, the browser only, or both. */
 enum class WebAudioMode { PHONE, BROWSER, BOTH }

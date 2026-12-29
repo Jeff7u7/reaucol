@@ -92,5 +92,8 @@ internal object GpsWatch {
     /** The GPS as it says now, or null while it is not listened to or has said nothing for [GpsWatcher.FRESH_MS]. */
     fun read(nowMs: Long = SystemClock.elapsedRealtime()): GpsReading? = watcher.read(nowMs)
 
+    /** The speed in m/s of a fix no older than [maxAgeMs], or null ([GpsWatcher.speed]). */
+    fun speed(maxAgeMs: Long): Float? = watcher.speed(maxAgeMs)
+
     private const val UPDATE_MS = 1_000L
 }

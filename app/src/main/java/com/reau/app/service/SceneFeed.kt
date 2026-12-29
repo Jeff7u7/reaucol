@@ -2,7 +2,10 @@ package com.reau.app.service
 
 import android.content.Context
 import com.reau.app.R
+import com.reau.app.aa.AaNowPlaying
+import com.reau.app.scene.Cover
 import com.reau.app.scene.DayPart
+import com.reau.app.scene.MusicStyle
 import com.reau.app.scene.Scene
 import com.reau.app.util.MonotonicClock
 import com.reau.app.weather.InfoRing
@@ -13,6 +16,9 @@ import java.time.LocalTime
 internal object SceneFeed {
     /** How often the director is asked: a call must take the screen, and give it back, with no wait to be seen. */
     const val POLL_MS = 250L
+
+    /** How often the phone's video is looked at: the 6 pictures a second that are the most the dash takes. */
+    const val VIDEO_POLL_MS = 160L
 
     /** Under this many mm/h the rain is light, over [InfoRing.HEAVY_MM_PER_HOUR] heavy (the AMS lines). */
     private const val LIGHT_MM_PER_HOUR = 2.5
@@ -37,6 +43,12 @@ internal object SceneFeed {
             now = context.getString(R.string.scene_now),
             later = context.getString(R.string.scene_hour),
         )
+    }
+
+    /** The song's screen, or null: nothing plays, or its screen is off ([style] null). */
+    fun music(song: AaNowPlaying?, style: MusicStyle?): Scene.Music? {
+        if (song == null || style == null || !song.playing) return null
+        return Scene.Music(song.song, song.artist, style, progress = null, cover = song.art?.let(::Cover))
     }
 
     private fun outlook(context: Context, useLocation: Boolean): InfoRing.RainOutlook? =

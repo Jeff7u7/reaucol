@@ -268,6 +268,8 @@ data class REauSettings(
      * On by default; the call's needs [callCard], the rain's the weather. Read many times a second, so a change counts at once.
      */
     val fullScenes: Boolean = true,
+    /** The song's screen for a few seconds when the song changes, and its look. Needs [fullScenes] and the song itself (the "now playing" switch). */
+    val musicScreen: MusicScreen = MusicScreen.COVER,
     /**
      * A minute after the joystick, one touch takes Android Auto's blue focus
      * away ([com.reau.app.aa.FocusClearer]); on by default. Taken at the next start.

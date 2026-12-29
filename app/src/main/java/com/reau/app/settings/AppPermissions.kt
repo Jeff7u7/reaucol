@@ -48,6 +48,7 @@ object AppPermissions {
         Explained(P + "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS", Kind.INSTALL, R.string.perm_battery_request_title, R.string.perm_battery_request_why),
         Explained(P + "FOREGROUND_SERVICE_LOCATION", Kind.INSTALL, R.string.perm_foreground_location_title, R.string.perm_foreground_location_why),
         Explained(P + "FOREGROUND_SERVICE_MICROPHONE", Kind.INSTALL, R.string.perm_foreground_mic_title, R.string.perm_foreground_mic_why),
+        Explained(P + "FOREGROUND_SERVICE_MEDIA_PROJECTION", Kind.INSTALL, R.string.perm_media_projection_title, R.string.perm_media_projection_why),
         Explained(P + "MODIFY_AUDIO_SETTINGS", Kind.INSTALL, R.string.perm_audio_settings_title, R.string.perm_audio_settings_why),
         Explained(PodPermissions.LEGACY, Kind.INSTALL, R.string.perm_bluetooth_title, R.string.perm_bluetooth_why),
         Explained(PodPermissions.LEGACY_ADMIN, Kind.INSTALL, R.string.perm_bluetooth_title, R.string.perm_bluetooth_why),
@@ -77,6 +78,7 @@ object AppPermissions {
         P + "FOREGROUND_SERVICE_CONNECTED_DEVICE" to ANDROID_14,
         P + "FOREGROUND_SERVICE_LOCATION" to ANDROID_14,
         P + "FOREGROUND_SERVICE_MICROPHONE" to ANDROID_14,
+        P + "FOREGROUND_SERVICE_MEDIA_PROJECTION" to ANDROID_14,
     )
 
     /** The Tripper Pod's Bluetooth permissions (every build declares them, and the page lists them only with the Pod chosen): the two of Android 12 are asked together as one row. */

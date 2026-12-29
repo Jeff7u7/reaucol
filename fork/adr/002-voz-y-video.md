@@ -1,6 +1,6 @@
 # ADR 002: voz propia y video de YouTube Music
 
-**Estado:** propuesto, 29/12/2026. Falta el visto bueno de Jef.
+**Estado:** 29/12/2026. El video con la moto detenida está aceptado por Jef y programado. La voz sigue propuesta.
 
 ## Voz propia: viable, con una duda por resolver
 Gemini le da error a Jef. Camino propuesto, sin Gemini:

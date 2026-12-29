@@ -71,6 +71,7 @@ object SceneArt {
         is Scene.Call -> call(scene)
         is Scene.Rain -> rain(scene)
         is Scene.Music -> MusicArt.music(scene)
+        Scene.Video -> emptyList()
         is Scene.Listening -> MusicArt.listening(scene)
     }
 

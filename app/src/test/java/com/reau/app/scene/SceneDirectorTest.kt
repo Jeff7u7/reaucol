@@ -22,8 +22,8 @@ class SceneDirectorTest {
 
     @Suppress("LongParameterList") // what a look is made of, each with its usual value
     private fun SceneDirector.at(
-        ms: Long, on: Boolean = true, streaming: Boolean = true, route: Boolean = false, maneuverM: Int = -1, call: CallNotice? = null, rain: Scene.Rain? = null,
-    ): Scene? = scene(SceneDirector.Look(ms, on, streaming, route, maneuverM, call, "Llamada entrante", { hello }, { rain }))
+        ms: Long, video: Boolean = false, music: Scene.Music? = null, on: Boolean = true, streaming: Boolean = true, route: Boolean = false, maneuverM: Int = -1, call: CallNotice? = null, rain: Scene.Rain? = null,
+    ): Scene? = scene(SceneDirector.Look(ms, on, streaming, route, maneuverM, call, "Llamada entrante", { hello }, { rain }, video, music))
 
     @Test
     fun `the welcome shows once, for its six seconds from the first picture the dash takes`() {
@@ -112,5 +112,56 @@ class SceneDirectorTest {
         assertNotNull(d.at(400, call = call(CallPhase.RINGING)))
         d.dismiss()
         assertNotNull(d.at(500, call = call(CallPhase.RINGING)))
+    }
+
+    private val first = Scene.Music("Uno", "Ana", MusicStyle.COVER, null, null)
+    private val second = first.copy(song = "Dos")
+
+    @Test
+    fun `the phone's video shows only while the bike stands still, and the song takes its place when it moves`() {
+        val d = SceneDirector()
+        d.at(0)
+        assertEquals(first, d.at(afterWelcome, music = first))
+        val later = afterWelcome + 60_000
+        assertNull(d.at(later, music = first))
+        assertEquals(Scene.Video, d.at(later + 250, video = true, music = first))
+        assertEquals(Scene.Video, d.at(later + 600_000, video = true, music = first))
+        assertEquals("the bike moves", first, d.at(later + 600_250, music = first))
+        assertEquals(first, d.at(later + 600_250 + SceneDirector.MUSIC_MS - 1, music = first))
+        assertNull(d.at(later + 600_250 + SceneDirector.MUSIC_MS, music = first))
+    }
+
+    @Test
+    fun `a route or a call keeps the video away, standing still or not`() {
+        val d = SceneDirector()
+        d.at(0)
+        assertNull(d.at(afterWelcome, video = true, route = true, maneuverM = 5_000))
+        assertNull(d.at(afterWelcome, video = true, route = true, maneuverM = 50))
+        assertTrue(d.at(afterWelcome, video = true, call = call(CallPhase.RINGING)) is Scene.Call)
+        assertEquals(Scene.Video, d.at(afterWelcome, video = true))
+    }
+
+    @Test
+    fun `a press takes the video away until the next stop`() {
+        val d = SceneDirector()
+        d.at(0)
+        assertEquals(Scene.Video, d.at(afterWelcome, video = true))
+        d.dismiss()
+        assertNull(d.at(afterWelcome + 250, video = true))
+        assertNull(d.at(afterWelcome + 9_000, video = true))
+        assertNull(d.at(afterWelcome + 9_250))
+        assertEquals(Scene.Video, d.at(afterWelcome + 20_000, video = true))
+    }
+
+    @Test
+    fun `the song shows for eight seconds when it changes, and with a route only on a clear road`() {
+        val d = SceneDirector()
+        d.at(0)
+        assertEquals(first, d.at(afterWelcome, music = first))
+        assertNull(d.at(afterWelcome + SceneDirector.MUSIC_MS, music = first))
+        assertNull("a maneuver is near", d.at(afterWelcome + 20_000, music = second, route = true, maneuverM = 300))
+        assertEquals(second, d.at(afterWelcome + 21_000, music = second, route = true, maneuverM = 3_000))
+        d.dismiss()
+        assertNull(d.at(afterWelcome + 21_250, music = second))
     }
 }

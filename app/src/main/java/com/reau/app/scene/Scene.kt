@@ -22,6 +22,9 @@ sealed interface Scene {
         val song: String, val artist: String, val style: MusicStyle, val progress: Float?, val cover: Cover?, val accent: Int = SceneArt.WINE,
     ) : Scene
 
+    /** The phone's own picture, its frames laid over an empty screen as they come. Only with the bike standing still ([Standstill]); there is no switch that lets it on while moving. */
+    data object Video : Scene
+
     /** REau listens to the rider: what can be said ([prompt], [example]) and, as it is understood, what was [heard]. */
     data class Listening(val prompt: String, val example: String, val heard: String?) : Scene
 }

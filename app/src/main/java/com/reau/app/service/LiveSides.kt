@@ -652,6 +652,10 @@ internal class LiveSides(
 
     // REau's full screens on the dash's video ([com.reau.app.scene.Scene]): when each one shows. Asked by a loop of the init block, dismissed by any press of the joystick.
     private val scenes = com.reau.app.scene.SceneDirector()
+    private val standstill = com.reau.app.scene.Standstill()
+
+    /** The song Android Auto names, for its full screen; null with none. */
+    @Volatile private var songNow: com.reau.app.aa.AaNowPlaying? = null
 
     // The call card on the dash's video ([com.reau.app.dash.CallCards], [CallCardFeed]): follows Android Auto's word of the calls whatever the switch says; the switch only
     // decides whether it is drawn and whether the dash is still sent the call.
@@ -667,9 +671,14 @@ internal class LiveSides(
     private fun sceneNow(): com.reau.app.scene.Scene? {
         val guidance = guidanceNow
         val location = tuned?.useLocation == true
+        val nowMs = com.reau.app.util.MonotonicClock.nowMs()
+        val sharing = started && VideoShare.sharing.value
+        // The GPS is heard only while the screen is shared: it is what says the bike stands still.
+        GpsWatch.want(appContext, GpsOwner.VIDEO, sharing)
+        val still = standstill.see(nowMs, if (sharing) GpsWatch.speed(com.reau.app.scene.Standstill.FRESH_MS) else null)
         return scenes.scene(
             com.reau.app.scene.SceneDirector.Look(
-                nowMs = com.reau.app.util.MonotonicClock.nowMs(),
+                nowMs = nowMs,
                 on = started && tuned?.fullScenes == true,
                 streaming = session.state.value == com.reau.app.dash.DashState.STREAMING && loops.loop != null,
                 routeActive = guidance.active,
@@ -678,6 +687,8 @@ internal class LiveSides(
                 ringing = SceneFeed.ringing(appContext),
                 welcome = { SceneFeed.welcome(appContext, location) },
                 rain = { if (tuned?.weatherWanted == true) SceneFeed.rain(appContext, location) else null },
+                video = sharing && still,
+                music = SceneFeed.music(songNow, tuned?.musicScreen?.style),
             ),
         )
     }
@@ -770,7 +781,10 @@ internal class LiveSides(
             if (setup.aaConfig.navigation) options = options.copy(onNavigation = guidance, onDistanceSettled = session::onDistanceSettled)
             // Behind their switches: the song and the ringing call go to the dash's own cards.
             if (setup.aaConfig.media) {
-                options = options.copy(onNowPlaying = { session.showNowPlayingCard(it, if (tuned?.dashAlbumArt == true) albumArt else null) })
+                options = options.copy(onNowPlaying = {
+                    songNow = it
+                    session.showNowPlayingCard(it, if (tuned?.dashAlbumArt == true) albumArt else null)
+                })
             }
             // Each change of the call also says where its sound goes (the phone, the speaker, a Bluetooth headset),
             // for testing a helmet communicator.
@@ -902,7 +916,9 @@ internal class LiveSides(
                     RideDiagnostics.log("scene", scene?.let { "full screen: ${it::class.simpleName}" } ?: "full screen: none, the map is back")
                     compositor.setScene(scene)
                 }
-                delay(SceneFeed.POLL_MS)
+                val video = scene == com.reau.app.scene.Scene.Video
+                if (video) runCatching { VideoShare.frame() }.getOrNull()?.let(compositor::showVideoFrame)
+                delay(if (video) SceneFeed.VIDEO_POLL_MS else SceneFeed.POLL_MS)
             }
         }
         // The app menu's own fit, as Android Auto changes screen (the first value is the screen now)
@@ -1691,6 +1707,7 @@ internal class LiveSides(
                 // The info ring's GPS (a process-wide listener at 1 Hz): the ring's loop dies with the scope in its delay and never stops it
                 // (26/10/2026 review: the GPS stayed on after Desligar until the process died).
                 "gps" to { GpsWatch.stop() },
+                "phone video" to { VideoShareService.stop(appContext) },
                 "preview" to { PhonePreview.detach(previewTarget) },
                 "touch" to { PhonePreview.detachTouch(touchTarget) },
                 "web" to { web?.release() },

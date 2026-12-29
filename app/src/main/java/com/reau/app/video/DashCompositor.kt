@@ -588,6 +588,15 @@ class DashCompositor(private val log: (String) -> Unit) {
         redrawSoon()
     }
 
+    /** A frame of the phone's own screen for [com.reau.app.scene.Scene.Video], recycled here; thrown away when that is no longer the screen shown (the bike moved). */
+    fun showVideoFrame(frame: Bitmap) = onGlThread(wait = false) {
+        if (scene == com.reau.app.scene.Scene.Video) {
+            gl.setScene(frame)
+            redrawSoon()
+        }
+        frame.recycle()
+    }
+
     /** Lays the info ring in the place of the dash's manoeuvre bubble ([inPlace]) or on the right; drawn again at once. */
     fun setInfoRingPlace(inPlace: Boolean) = onGlThread(wait = false) {
         if (gl.ringInPlace == inPlace) return@onGlThread

@@ -2,8 +2,8 @@ package com.reau.app.service
 
 import com.reau.app.weather.GpsReading
 
-/** Who asks for the GPS: the info ring's GPS card (a second owner, the experimental speed profile, was taken out on 20/11/2026). The GPS stays on while any owner asks. */
-internal enum class GpsOwner { RING }
+/** Who asks for the GPS: the info ring's GPS card (a second owner, the experimental speed profile, was taken out on 20/11/2026) and the phone's video, which shows only with the bike standing still. The GPS stays on while any owner asks. */
+internal enum class GpsOwner { RING, VIDEO }
 
 /**
  * What [GpsWatch] decides, with the system left out (the registrations and the clock come from outside, so the JVM tests can run it):
@@ -82,6 +82,9 @@ internal class GpsWatcher(private val clock: () -> Long) {
         val last = fix?.takeIf { nowMs - it.atMs <= FRESH_MS }
         return GpsReading(sky.used, last?.accuracy, last?.bearing, last?.speed)
     }
+
+    /** The speed in m/s of a fix no older than [maxAgeMs]; null with none, whatever the satellites say. */
+    fun speed(maxAgeMs: Long, nowMs: Long = clock()): Float? = fix?.takeIf { listening && nowMs - it.atMs <= maxAgeMs }?.speed
 
     companion object {
         /** A fix older than this says nothing of where the phone moves; satellites older than it say nothing of the sky. */
