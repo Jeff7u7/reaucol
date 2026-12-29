@@ -8,6 +8,7 @@ import android.graphics.Rect
 import android.media.Image
 import android.media.ImageReader
 import android.view.Surface
+import androidx.core.graphics.createBitmap
 import com.reau.app.dash.DashConfig
 import com.reau.app.scene.SceneArt
 import com.reau.app.video.DashGlass
@@ -53,10 +54,10 @@ internal object VideoShare {
     private fun forDash(image: Image): Bitmap {
         val plane = image.planes[0]
         // A row may carry more pixels than the picture has.
-        val whole = Bitmap.createBitmap(plane.rowStride / plane.pixelStride, image.height, Bitmap.Config.ARGB_8888)
+        val whole = createBitmap(plane.rowStride / plane.pixelStride, image.height)
         whole.copyPixelsFromBuffer(plane.buffer)
         val area = DashConfig.VIDEO_FRAME
-        val out = Bitmap.createBitmap(area.width, area.height, Bitmap.Config.ARGB_8888)
+        val out = createBitmap(area.width, area.height)
         val canvas = Canvas(out)
         canvas.drawColor(SceneArt.NIGHT)
         val cut = middle(image.width, image.height)
