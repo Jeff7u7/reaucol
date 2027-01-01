@@ -9,7 +9,7 @@ Punto de partida: REau 0.5.0 (`07ddd0a`). Referencia de ideas: el video de REAut
 | Fase | Qué trae | Estado |
 |---|---|---|
 | 1 | Bienvenida, llamada entrante y lluvia en pantalla completa | Código listo. Falta compilar el APK y probar en la moto |
-| 2 | Menú en arco para moverse con el joystick | Por diseñar |
+| 2 | Menú propio en el tablero en lugar del de Android Auto, con el joystick y desde el celular | Programado, falta probarlo en la moto |
 | 3A | Pantalla de música y voz propia | Música y video con la moto detenida: programados, falta probarlos en la moto. Voz: pendiente |
 | 3C | Control del tablero desde el celular: mapa, música, menú, canción, video y destino | Programado, falta probarlo en la moto |
 | 3B | Velocímetro y panel de viaje | Por diseñar |
@@ -64,8 +64,12 @@ REau pasa la voz del micrófono del casco a Gemini en Android Auto. No hay que p
 
 Descartado por ahora: palabra de activación propia por el micrófono del casco. Obliga a tener el micrófono Bluetooth siempre abierto, y en ese modo la música suena con calidad de llamada.
 
-## Fase 2: menú en arco (borrador)
-Hay que resolver primero qué botón lo abre, porque el joystick ya maneja mapa, música y llamadas, y mientras el anillo de maniobras está oculto el tablero deja de enviar algunos botones. Eso se prueba en la moto antes de diseñar.
+## Fase 2: menú propio
+Después de la bienvenida queda el menú de REau, no el de Android Auto: Mapa, Música, Clima, Video y Más apps. Lados mueven, centro abre, arriba vuelve. Con ruta manda el mapa.
+
+Visto en el video de Jef (01/01/2027): la imagen y el control desde el celular funcionan en el firmware 13.10. El tablero arranca en su modo mapa: con la burbuja oculta no pasa los lados, y "arriba" abre su propio "¿Salir de navegación?"; al confirmar se cae la proyección. Por eso el menú muestra la burbuja hasta el primer centro.
+
+**Por probar:** que los lados muevan el menú desde el primer toque, que la burbuja se vaya con el centro y que "arriba" vuelva al menú después de eso.
 
 ## Fase 3 (borrador)
 - **Música y voz:** ver `fork/diseno/musica.md` y `fork/adr/002-voz-y-video.md`.

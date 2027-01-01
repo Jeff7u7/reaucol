@@ -25,6 +25,12 @@ sealed interface Scene {
     /** The phone's own picture, its frames laid over an empty screen as they come. Only with the bike standing still ([Standstill]); there is no switch that lets it on while moving. */
     data object Video : Scene
 
+    /** REau's own menu ([DashHome]): the [item] in the middle with its name and a [line] about it, between its two neighbours. */
+    data class Menu(val item: HomeItem, val label: String, val line: String) : Scene
+
+    /** A plain word on the song or the weather when there is nothing to draw: the [item] it is about, and one [line] under the [title]. */
+    data class Note(val item: HomeItem, val title: String, val line: String) : Scene
+
     /** REau listens to the rider: what can be said ([prompt], [example]) and, as it is understood, what was [heard]. */
     data class Listening(val prompt: String, val example: String, val heard: String?) : Scene
 }

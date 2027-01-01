@@ -51,7 +51,7 @@ internal object SceneFeed {
         return Scene.Music(song.song, song.artist, style, progress = null, cover = song.art?.let(::Cover))
     }
 
-    private fun outlook(context: Context, useLocation: Boolean): InfoRing.RainOutlook? =
+    fun outlook(context: Context, useLocation: Boolean): InfoRing.RainOutlook? =
         InfoRing.rainOutlook(WeatherKeeper.snapshot.value, System.currentTimeMillis(), MonotonicClock.nowMs(), SunPlace.saved(context, useLocation))
 
     private fun greeting(part: DayPart): Int = when (part) {
@@ -60,7 +60,7 @@ internal object SceneFeed {
         DayPart.EVENING -> R.string.scene_evening
     }
 
-    private fun sky(context: Context, outlook: InfoRing.RainOutlook?): String = when {
+    fun sky(context: Context, outlook: InfoRing.RainOutlook?): String = when {
         outlook == null -> context.getString(R.string.scene_good_ride)
         outlook.falling -> context.getString(R.string.scene_raining)
         outlook.startsIn != null -> context.getString(R.string.scene_rain_in, outlook.startsIn)

@@ -23,6 +23,13 @@ class SceneArtTest {
         "musica-letra" to Scene.Music("Noche en la vía", "Los Nocturnos", MusicStyle.WORDS, 0.4f, null),
         "musica-completa" to Scene.Music("Noche en la vía", "Los Nocturnos", MusicStyle.WHOLE, 0.4f, null),
         "musica-sin-datos" to Scene.Music("Una canción con un nombre larguísimo (versión en vivo)", "", MusicStyle.COVER, null, null),
+        "menu-mapa" to Scene.Menu(HomeItem.MAP, "Mapa", "Google Maps o Waze"),
+        "menu-musica" to Scene.Menu(HomeItem.MUSIC, "Música", "Una canción con un nombre larguísimo (versión en vivo)"),
+        "menu-clima" to Scene.Menu(HomeItem.WEATHER, "Clima", "Sin lluvia por ahora"),
+        "menu-video" to Scene.Menu(HomeItem.VIDEO, "Video", "Préndelo en el celular"),
+        "menu-apps" to Scene.Menu(HomeItem.APPS, "Más apps", "Android Auto"),
+        "nota-clima" to Scene.Note(HomeItem.WEATHER, "24 °C", "Sin lluvia en la próxima hora"),
+        "nota-musica" to Scene.Note(HomeItem.MUSIC, "Nada suena", "Oprime el centro para oír"),
         "voz" to Scene.Listening("Te escucho", "“Pon rock en español”", null),
         "lluvia" to Scene.Rain("Lluvia en ~20 min", "Lluvia moderada", listOf(0.0, 0.3, 1.4, 2.4), "ahora", "1 h"),
     )

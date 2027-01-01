@@ -670,20 +670,49 @@ internal class LiveSides(
     /** What the call card's feed wants on the glass: nothing in the wallpaper mode, else it goes through the pill ([WallpaperOverlays]). */
     private fun callCardShown(notice: com.reau.app.dash.CallNotice?) = batteryPill.callChanged(WallpaperOverlays.drawn(wallpaper, notice))
 
-    /** The phone's dash control is heard: a key goes the joystick's way ([send]) and takes REau's own screens off, the song's screen stays until something else is asked. */
+    private fun toAndroidAuto(command: AaCommand, send: (List<AaCommand>) -> Unit) {
+        send(listOf(command))
+        focus.inputSent(android.os.SystemClock.elapsedRealtime())
+    }
+
+    /**
+     * The joystick for REau's interface first ([com.reau.app.scene.DashHome]), then for [page], Android Auto's. A call's presses are the call's. Over Android Auto's picture the button
+     * that opened its menu opens REau's.
+     */
+    private fun homeFirst(joystick: JoystickMap, send: (List<AaCommand>) -> Unit, page: ((com.reau.app.dash.protocol.DashButtonEvent) -> Unit)?) {
+        val spotify = joystick.musicActive
+        joystick.musicActive = { nowMs -> scenes.songOpen() || spotify(nowMs) }
+        session.onButton = { event ->
+            val (mode, control) = JoystickMap.whereOf(event) ?: (null to null)
+            val acts = if (mode == null || control == null || setup.calls.state() != CallState.IDLE) null else homePress(joystick, mode, control)
+            if (acts == null) {
+                page?.invoke(event)
+            } else {
+                RideDiagnostics.log("dash", "button ${control?.name?.lowercase()} -> REau's menu${acts.joinToString("") { ", ${it.name.lowercase()}" }}")
+                for (act in acts) toAndroidAuto(HOME_KEYS.getValue(act), send)
+            }
+        }
+    }
+
+    private fun homePress(
+        joystick: JoystickMap, mode: com.reau.app.aa.JoystickBindings.Mode, control: com.reau.app.aa.JoystickBindings.Control,
+    ): List<com.reau.app.scene.HomeAct>? {
+        val press = com.reau.app.scene.Press.valueOf(control.name)
+        val acts = scenes.press(press, mode == JoystickBindings.Mode.MAP, com.reau.app.util.MonotonicClock.nowMs())
+        val action = joystick.bindings[JoystickBindings.Slot(mode, control, JoystickBindings.Gesture.ONCE)]
+        if (acts != null || action != JoystickBindings.Action.HOME || !scenes.inAndroidAuto()) return acts
+        scenes.open(com.reau.app.scene.DashHome.Place.MENU)
+        return emptyList()
+    }
+
+    /** The phone's dash control is heard: a key goes the joystick's way ([send]) and puts Android Auto's picture in front, a place of REau's own stays until something else is asked. */
     private fun hearRemote(send: (List<AaCommand>) -> Unit) {
         val target: (PhoneRemote.Ask) -> Unit = { ask ->
             scope.launch {
                 delay(ask.afterMs)
                 RideDiagnostics.log("remote", "the phone asked for ${ask.key.name.lowercase()}")
-                val command = ask.key.command
-                if (command == null) {
-                    scenes.pinSong()
-                } else {
-                    scenes.dismiss()
-                    send(listOf(command))
-                    focus.inputSent(android.os.SystemClock.elapsedRealtime())
-                }
+                scenes.open(ask.key.place)
+                ask.key.command?.let { toAndroidAuto(it, send) }
             }
         }
         remoteTarget = target
@@ -712,6 +741,7 @@ internal class LiveSides(
                 rain = { if (tuned?.weatherWanted == true) SceneFeed.rain(appContext, location) else null },
                 video = sharing && still,
                 music = SceneFeed.music(songNow, tuned?.musicScreen?.style),
+                home = HomeFeed(appContext, songNow, sharing, guidance.active, location).screens(tuned?.musicScreen?.style),
             ),
         )
     }
@@ -939,6 +969,7 @@ internal class LiveSides(
                     RideDiagnostics.log("scene", scene?.let { "full screen: ${it::class.simpleName}" } ?: "full screen: none, the map is back")
                     compositor.setScene(scene)
                 }
+                session.ringForHome(scenes.bubble())
                 val video = scene == com.reau.app.scene.Scene.Video
                 if (video) runCatching { VideoShare.frame() }.getOrNull()?.let(compositor::showVideoFrame)
                 delay(if (video) SceneFeed.VIDEO_POLL_MS else SceneFeed.POLL_MS)
@@ -1081,7 +1112,10 @@ internal class LiveSides(
             // Debug only, behind its switch: the code stays on the dash's video until the next press.
             showButton(com.reau.app.video.ButtonOverlay.textFor(event, press.lines.firstOrNull() ?: "nothing"))
         }
-        if (setup.card == null) hearRemote(send)
+        if (setup.card == null) {
+            hearRemote(send)
+            homeFirst(joystick, send, session.onButton)
+        }
         // Behind its switch, and only with Android Auto told of a touch screen.
         if (setup.card == null && setup.aaConfig.touch && setup.settings?.clearAaFocus == true) {
             // With the automatic crop off REau does not know the map is in front, and the touch would fall on anything.
@@ -1969,6 +2003,12 @@ private fun clearFocusWhenIdle(
 }
 
 /** How often the weather is looked at (the fetch itself waits [com.reau.app.weather.WeatherKeeper.REFRESH_MS]). */
+/** What a choice in REau's menu sends Android Auto. */
+private val HOME_KEYS: Map<com.reau.app.scene.HomeAct, AaCommand> = mapOf(
+    com.reau.app.scene.HomeAct.OPEN_MAP to AaCommand.Key(com.reau.app.aa.ServiceDiscoveryResponse.KEY_NAVIGATION),
+    com.reau.app.scene.HomeAct.OPEN_APPS to AaCommand.Key(com.reau.app.aa.ServiceDiscoveryResponse.KEY_HOME),
+)
+
 private const val WEATHER_POLL_MS = 60_000L
 
 /** How often the "waiting for Android Auto" notice is looked at: the 5 s are counted to within this. */

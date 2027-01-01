@@ -50,13 +50,14 @@ class PhoneRemoteTest {
     @Test
     fun `a destination is written so that nothing in it changes the address`() {
         assertEquals("google.navigation:q=Calle%2085%20%23%2012-10", NavigationApp.GOOGLE_MAPS.address(" Calle 85 # 12-10 "))
+        assertEquals("with nothing typed the app opens to search there", "waze://", NavigationApp.WAZE.address("  "))
         assertEquals("waze://?q=A%26navigate%3Dno&navigate=yes", NavigationApp.WAZE.address("A&navigate=no"))
     }
 
     @Test
     fun `the projection with Android Auto listens, the wallpaper does not, and the end lets go`() {
         val sides = File("src/main/java/com/reau/app/service/LiveSides.kt").readText()
-        assertTrue(sides.contains("if (setup.card == null) hearRemote(send)"))
+        assertTrue(sides.contains("if (setup.card == null) {\n            hearRemote(send)\n            homeFirst(joystick, send, session.onButton)"))
         assertTrue(sides.contains("\"remote\" to { PhoneRemote.detach(remoteTarget) },"))
     }
 }

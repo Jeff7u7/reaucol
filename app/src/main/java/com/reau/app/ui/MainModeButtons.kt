@@ -28,6 +28,8 @@ import com.reau.app.ui.components.GoldBigButton
  */
 @Composable
 internal fun ColumnScope.ModeButtons(p: Projection, lockModeOn: Boolean, extras: MainExtras, pod: Boolean = false) {
+    // The ride comes first: where to, and what the dash shows. The pod has its own.
+    if (!pod) RideCards()
     if (ModeButtonsLook.cardShown(p, pod)) {
         GhostButton(R.drawable.ic_ms_image, stringResource(R.string.action_card), "card", extras.onCard, Modifier.align(Alignment.CenterHorizontally))
     }

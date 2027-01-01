@@ -72,6 +72,8 @@ object SceneArt {
         is Scene.Rain -> rain(scene)
         is Scene.Music -> MusicArt.music(scene)
         Scene.Video -> emptyList()
+        is Scene.Menu -> HomeArt.menu(scene)
+        is Scene.Note -> HomeArt.note(scene)
         is Scene.Listening -> MusicArt.listening(scene)
     }
 
@@ -155,5 +157,5 @@ object SceneArt {
     private const val HANG_UP = "M2 15C2 9.5 22 9.5 22 15L22 16.5L16.5 16.5L16.5 13.6C14 12.8 10 12.8 7.5 13.6L7.5 16.5L2 16.5Z"
     private const val POINTS_LEFT = "M17 4L6 12L17 20Z"
     private const val POINTS_RIGHT = "M7 4L18 12L7 20Z"
-    private const val DROP = "M12 2C12 2 5 10.5 5 15C5 19 8.1 22 12 22C15.9 22 19 19 19 15C19 10.5 12 2 12 2Z"
+    internal const val DROP = "M12 2C12 2 5 10.5 5 15C5 19 8.1 22 12 22C15.9 22 19 19 19 15C19 10.5 12 2 12 2Z"
 }

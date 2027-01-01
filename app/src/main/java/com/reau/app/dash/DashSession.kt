@@ -362,7 +362,18 @@ class DashSession(
     // what answers and ends the call ([callerName] is set while Android Auto says there is one). So does the dash's analog screen ([analogDash]).
     private val ringOn: Boolean get() = !wallpaperMode && ringChosen
     private val ringChosen: Boolean
-        get() = callerName != null || maneuverCircleEnabled || ringByPress.shown || analogDash
+        get() = callerName != null || analogDash || (ringForHome ?: (maneuverCircleEnabled || ringByPress.shown))
+
+    /** While REau's own interface is in front with no route: whether the maneuver ring has to be on the glass, whatever the other rules say; null when it is not in front. */
+    @Volatile private var ringForHome: Boolean? = null
+
+    /** What REau's interface needs of the ring now ([com.reau.app.scene.SceneDirector.bubble]); the card goes at once when the ring has to change. */
+    fun ringForHome(shown: Boolean?) {
+        if (shown == ringForHome) return
+        val before = ringOn
+        ringForHome = shown
+        if (before != ringOn) socket?.let { sock -> sendRouteCard(sock) }
+    }
 
     /**
      * The dash shows its analog screen now (its `09 07`, measured in the dash's behaviour): the instruments and the maneuver ring alone, no video, so the ring is the only guide the rider

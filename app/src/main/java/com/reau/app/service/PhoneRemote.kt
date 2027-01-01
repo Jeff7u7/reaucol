@@ -2,6 +2,7 @@ package com.reau.app.service
 
 import com.reau.app.aa.AaCommand
 import com.reau.app.aa.ServiceDiscoveryResponse
+import com.reau.app.scene.DashHome
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,8 +12,8 @@ import kotlinx.coroutines.flow.asStateFlow
  * ([press]) and the running projection listens ([attach], [detach]); with no projection, or with the wallpaper on the dash, nobody listens and an ask is dropped.
  */
 internal object PhoneRemote {
-    /** [command] is what Android Auto gets; null for the song's screen, which is REau's own. */
-    enum class Key(val command: AaCommand?) {
+    /** [command] is what Android Auto gets; null for a place of REau's own interface ([place]). */
+    enum class Key(val command: AaCommand?, val place: DashHome.Place = DashHome.Place.ANDROID_AUTO) {
         MAP(AaCommand.Key(ServiceDiscoveryResponse.KEY_NAVIGATION)),
         MUSIC(AaCommand.Key(ServiceDiscoveryResponse.KEY_MEDIA)),
         APPS(AaCommand.Key(ServiceDiscoveryResponse.KEY_HOME)),
@@ -20,7 +21,9 @@ internal object PhoneRemote {
         PREVIOUS(AaCommand.Scroll(-1)),
         NEXT(AaCommand.Scroll(1)),
         CONFIRM(AaCommand.Key(ServiceDiscoveryResponse.KEY_ENTER)),
-        SONG(null),
+        HOME(null, DashHome.Place.MENU),
+        SONG(null, DashHome.Place.SONG),
+        WEATHER(null, DashHome.Place.WEATHER),
     }
 
     data class Ask(val key: Key, val afterMs: Long)

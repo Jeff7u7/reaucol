@@ -172,12 +172,124 @@ class SceneDirectorTest {
         d.at(afterWelcome, music = first)
         val later = afterWelcome + 60_000
         assertNull(d.at(later, music = first))
-        d.pinSong()
+        d.open(DashHome.Place.SONG)
         assertEquals(first, d.at(later + 250, music = first))
         assertEquals(first, d.at(later + 600_000, music = first))
         assertNull("the map first", d.at(later + 600_250, music = first, route = true, maneuverM = 400))
         assertEquals(first, d.at(later + 600_500, music = first))
         d.dismiss()
         assertNull(d.at(later + 600_750, music = first))
+    }
+
+    private val rainScreen = Scene.Note(HomeItem.WEATHER, "24 °C", "")
+    private val screens = HomeScreens({ item -> Scene.Menu(item, item.name, "") }, { first }, { rainScreen })
+
+    private fun SceneDirector.home(ms: Long, route: Boolean = false, maneuverM: Int = -1, video: Boolean = false, rain: Scene.Rain? = null): Scene? =
+        scene(SceneDirector.Look(ms, true, true, route, maneuverM, null, "", { hello }, { rain }, video, first, screens))
+
+    private fun menu(item: HomeItem) = Scene.Menu(item, item.name, "")
+
+    @Test
+    fun `after the welcome REau's menu rests on the dash, not Android Auto`() {
+        val d = SceneDirector()
+        assertEquals(hello, d.home(0))
+        assertEquals(menu(HomeItem.MAP), d.home(afterWelcome))
+        assertEquals("and stays", menu(HomeItem.MAP), d.home(afterWelcome + 3_600_000))
+    }
+
+    @Test
+    fun `the sides move, the centre opens and up comes back, from the first press and in either mode of the dash`() {
+        for (mapMode in listOf(true, false)) {
+            val d = SceneDirector()
+            d.home(0)
+            d.home(afterWelcome)
+            d.press(Press.RIGHT, mapMode, 11_000)
+            assertEquals(menu(HomeItem.MUSIC), d.home(11_100))
+            assertEquals(emptyList<HomeAct>(), d.press(Press.CENTER, mapMode, 12_000))
+            assertEquals(first, d.home(12_100))
+            assertTrue(d.songOpen())
+            assertNull("the sides are the song's", d.press(Press.RIGHT, false, 13_000))
+            d.press(Press.UP, false, 14_000)
+            assertEquals(menu(HomeItem.MUSIC), d.home(14_100))
+        }
+    }
+
+    @Test
+    fun `the dash's bubble is on REau's menu only until the dash leaves its map mode, and a route's is never touched`() {
+        val d = SceneDirector()
+        d.home(0)
+        d.home(afterWelcome)
+        assertEquals(true, d.bubble())
+        d.press(Press.RIGHT, true, 10_000)
+        assertEquals("still the map mode", true, d.bubble())
+        d.press(Press.CENTER, true, 11_000)
+        assertEquals("the centre took it to the media mode", false, d.bubble())
+        d.open(DashHome.Place.ANDROID_AUTO)
+        d.home(11_100 + SceneDirector.MUSIC_MS)
+        assertNull(d.bubble())
+        d.open(DashHome.Place.MENU)
+        d.home(60_000, route = true, maneuverM = 5_000)
+        assertNull(d.bubble())
+    }
+
+    @Test
+    fun `the map and the apps are asked of Android Auto, and its presses are its own until the menu is opened again`() {
+        val d = SceneDirector()
+        d.home(0)
+        d.home(afterWelcome)
+        assertEquals(listOf(HomeAct.OPEN_MAP), d.press(Press.CENTER, false, 10_000))
+        assertNull(d.home(10_100 + SceneDirector.MUSIC_MS))
+        assertTrue(d.inAndroidAuto())
+        assertNull(d.press(Press.RIGHT, false, 30_000))
+        d.open(DashHome.Place.MENU)
+        d.press(Press.LEFT, false, 31_000)
+        assertEquals(menu(HomeItem.APPS), d.home(31_100))
+        assertEquals(listOf(HomeAct.OPEN_APPS), d.press(Press.CENTER, false, 32_000))
+    }
+
+    @Test
+    fun `a side that the dash sends by itself just before the centre is taken back`() {
+        val d = SceneDirector()
+        d.home(0)
+        d.home(afterWelcome)
+        d.press(Press.RIGHT, false, 10_000)
+        assertEquals(listOf(HomeAct.OPEN_MAP), d.press(Press.CENTER, false, 10_120))
+    }
+
+    @Test
+    fun `a route that starts puts the map in front, and near a maneuver no press is the menu's`() {
+        val d = SceneDirector()
+        d.home(0)
+        d.home(afterWelcome)
+        assertNull(d.home(20_000, route = true, maneuverM = 5_000).takeIf { it is Scene.Menu })
+        d.open(DashHome.Place.MENU)
+        assertEquals("asked for, on a clear road", menu(HomeItem.MAP), d.home(40_000, route = true, maneuverM = 5_000))
+        assertNull("the map first", d.home(41_000, route = true, maneuverM = 800))
+        assertNull(d.press(Press.CENTER, false, 41_100))
+    }
+
+    @Test
+    fun `a press on a notice only takes it away`() {
+        val d = SceneDirector()
+        d.home(0)
+        assertEquals(emptyList<HomeAct>(), d.press(Press.CENTER, false, 1_000))
+        assertEquals(menu(HomeItem.MAP), d.home(1_100))
+        assertEquals(coming, d.home(2_000, rain = coming))
+        d.press(Press.RIGHT, false, 2_500)
+        assertEquals(menu(HomeItem.MAP), d.home(2_600))
+    }
+
+    @Test
+    fun `the video sent away comes back from the menu, and gives its place to the song when the bike moves`() {
+        val d = SceneDirector()
+        d.home(0)
+        assertEquals(Scene.Video, d.home(afterWelcome, video = true))
+        d.press(Press.UP, false, 10_000)
+        assertEquals(menu(HomeItem.MAP), d.home(10_100, video = true))
+        repeat(3) { d.press(Press.RIGHT, false, 11_000L + it * 1_000) }
+        assertEquals(menu(HomeItem.VIDEO), d.home(14_000, video = true))
+        d.press(Press.CENTER, false, 15_000)
+        assertEquals(Scene.Video, d.home(15_100, video = true))
+        assertEquals("the bike moves", first, d.home(16_000))
     }
 }

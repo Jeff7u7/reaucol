@@ -9,10 +9,14 @@ import com.reau.app.dash.CallRole
  *
  * The rule above all the others: **the map comes first**. With a route going on a call never covers it (REau's small call card says it, as always), and the rain only
  * does with the next maneuver at least [CLEAR_ROAD_M] away. A scene has an end by itself, and any press of the joystick takes the welcome or the rain away at once.
+ * REau's own interface ([DashHome], when the look brings its [HomeScreens]) is what rests on the dash under the notices: its menu, the song or the weather, until the rider opens
+ * the map or an app. A route that starts puts the map in front by itself, and near a maneuver nothing of it shows nor takes a press.
+ *
  * In order: the call, the welcome (once for each projection), the rain (once in [RAIN_AGAIN_MS]), the phone's video and the song (when it changes, and when the video goes).
  *
  * The phone's video shows only with the bike standing still and no route, and goes the moment either stops being so: the song's screen takes its place.
  */
+@Suppress("TooManyFunctions") // one small function per screen and per rule
 class SceneDirector {
     /**
      * What the director looks at. [streaming]: the dash takes the video now. [maneuverM]: metres to the next maneuver, negative when it is not known.
@@ -32,7 +36,16 @@ class SceneDirector {
         val rain: () -> Scene.Rain?,
         val video: Boolean = false,
         val music: Scene.Music? = null,
+        val home: HomeScreens? = null,
     )
+
+    private val home = DashHome()
+    private var homeOn = false
+    private var routeWas = false
+    private var mapFirst = false
+
+    /** A notice (the welcome, the rain on its way, a song that changed) or the video is over whatever rests under it. */
+    private var passing = false
 
     private var welcomeUntilMs: Long? = null
     private var welcome: Scene.Welcome? = null
@@ -43,49 +56,104 @@ class SceneDirector {
     private var videoDismissed = false
     private var song: Pair<String, String>? = null
     private var musicUntilMs = 0L
-    private var songPinned = false
 
     @Synchronized
     fun scene(look: Look): Scene? {
+        homeOn = look.on && look.home != null
         if (!look.on || !look.streaming) return null
+        settle(look)
         val call = look.call?.let { callOf(it, look.ringing) }
         // The welcome's few seconds run from the first picture the dash takes, whatever covers them.
         val greeting = welcomeNow(look)
+        passing = false
         return when {
             call != null -> call.takeUnless { look.routeActive }
-            look.routeActive && !clearRoad(look) -> null
-            greeting != null -> greeting.takeUnless { look.routeActive }
-            else -> rainNow(look) ?: videoNow(look) ?: musicNow(look)
-        }.also { if (it != Scene.Video) endVideo(look) }
+            mapFirst -> null
+            greeting != null -> greeting.takeUnless { look.routeActive }?.also { passing = true }
+            else -> (rainNow(look) ?: Scene.Video.takeIf { videoOn })?.also { passing = true } ?: placeNow(look) ?: musicNow(look)
+        }
     }
 
-    /** The rider touched the joystick: what was only a notice goes away (a call is the joystick's own business). */
+    /** What the look changes before any screen is chosen: where REau's interface is, whether the map comes first, and the video coming or going. */
+    private fun settle(look: Look) {
+        if (home.place == null) home.go(rest())
+        if (homeOn && look.routeActive && !routeWas) home.go(DashHome.Place.ANDROID_AUTO)
+        routeWas = look.routeActive
+        mapFirst = look.routeActive && !clearRoad(look)
+        if (!look.video) videoDismissed = false
+        if (look.video && !look.routeActive && !videoDismissed) videoOn = true else endVideo(look)
+    }
+
+    /** The rider touched the joystick: what was only a notice goes away (a call is the joystick's own business). With no interface of REau's a song asked for goes too. */
     @Synchronized
     fun dismiss() {
         if (welcomeUntilMs != null) welcomeUntilMs = 0L
         rainUntilMs = 0L
         musicUntilMs = 0L
-        songPinned = false
-        // The video stays away until the next stop.
+        // The video stays away until the next stop, or until the menu asks for it.
         if (videoOn) videoDismissed = true
+        if (!homeOn) home.go(DashHome.Place.ANDROID_AUTO)
     }
 
-    /** The rider asked for the song's screen: it stays until the next press, giving way to everything that comes before it (a near maneuver, a call, the rain, the video). */
+    /**
+     * A press of the joystick, for REau's interface first: what it asks of Android Auto (an empty list: the press was REau's own and is over), or null when the press is Android Auto's.
+     * A press on a notice only takes it away.
+     */
     @Synchronized
-    fun pinSong() {
-        songPinned = true
+    fun press(press: Press, mapMode: Boolean, nowMs: Long): List<HomeAct>? {
+        home.heard(press, mapMode)
+        return when {
+            !homeOn || mapFirst -> null
+            passing && (videoOn || home.place != DashHome.Place.ANDROID_AUTO) -> emptyList<HomeAct>().also { dismiss() }
+            else -> home.press(press, mapMode, nowMs)?.also {
+                if (press == Press.CENTER && home.place == DashHome.Place.MENU && home.item == HomeItem.VIDEO) videoDismissed = false
+            }
+        }
     }
 
-    private fun videoNow(look: Look): Scene? {
-        if (!look.video) videoDismissed = false
-        if (!look.video || look.routeActive || videoDismissed) return null
-        videoOn = true
-        return Scene.Video
+    /** The rider asked for a place, from the phone or with the button that went to Android Auto's menu: it stays until something else is asked. Without REau's interface only the song can be. */
+    @Synchronized
+    fun open(place: DashHome.Place) {
+        dismiss()
+        home.go(if (homeOn || place == DashHome.Place.SONG) place else rest())
+    }
+
+    /** Whether REau's interface is on and Android Auto's picture is what shows under the notices. */
+    @Synchronized
+    fun inAndroidAuto(): Boolean = homeOn && home.place == DashHome.Place.ANDROID_AUTO
+
+    /** Whether the joystick's sides and centre are the song's now. */
+    @Synchronized
+    fun songOpen(): Boolean = homeOn && !mapFirst && home.place == DashHome.Place.SONG
+
+    /**
+     * Whether the dash's maneuver bubble has to be on the glass for REau's interface, or null when it is not in front and the usual rules stand ([DashHome.bubble]). A route's bubble is a
+     * maneuver and a call's keeps the joystick, so neither is touched.
+     */
+    @Synchronized
+    fun bubble(): Boolean? = home.bubble.takeIf { homeOn && !routeWas && (passing || home.place != DashHome.Place.ANDROID_AUTO) }
+
+    private fun rest() = if (homeOn) DashHome.Place.MENU else DashHome.Place.ANDROID_AUTO
+
+    private fun placeNow(look: Look): Scene? {
+        val screens = look.home
+        val shown = when (home.place) {
+            DashHome.Place.MENU -> screens?.menu?.invoke(home.item)
+            DashHome.Place.SONG -> if (screens == null) look.music else screens.song()
+            DashHome.Place.WEATHER -> screens?.weather?.invoke()
+            DashHome.Place.ANDROID_AUTO, null -> null
+        }
+        // The song that plays behind it is no news when the map comes back.
+        if (shown != null) look.music?.let { song = it.song to it.artist }
+        return shown
     }
 
     /** The video has just gone: with the bike on its way the song says what is still playing; after a press of the rider's nothing does. */
     private fun endVideo(look: Look) {
-        if (videoOn && !videoDismissed) musicUntilMs = look.nowMs + MUSIC_MS
+        if (videoOn && !videoDismissed) {
+            val fromHome = homeOn && home.place != DashHome.Place.ANDROID_AUTO
+            if (fromHome && look.music != null) home.go(DashHome.Place.SONG) else musicUntilMs = look.nowMs + MUSIC_MS
+        }
         videoOn = false
     }
 
@@ -96,8 +164,7 @@ class SceneDirector {
             song = now
             musicUntilMs = look.nowMs + MUSIC_MS
         }
-        val justLeftVideo = videoOn && !videoDismissed
-        return playing.takeIf { songPinned || justLeftVideo || look.nowMs < musicUntilMs }
+        return playing.takeIf { look.nowMs < musicUntilMs }
     }
 
     private fun clearRoad(look: Look): Boolean = look.maneuverM >= CLEAR_ROAD_M
