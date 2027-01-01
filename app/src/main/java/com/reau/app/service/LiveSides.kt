@@ -682,7 +682,7 @@ internal class LiveSides(
     private fun homeFirst(joystick: JoystickMap, send: (List<AaCommand>) -> Unit, page: ((com.reau.app.dash.protocol.DashButtonEvent) -> Unit)?) {
         val spotify = joystick.musicActive
         joystick.musicActive = { nowMs -> scenes.songOpen() || spotify(nowMs) }
-        val reauFirst = { event: com.reau.app.dash.protocol.DashButtonEvent ->
+        val reauFirst: (com.reau.app.dash.protocol.DashButtonEvent) -> Unit = { event ->
             val (mode, control) = JoystickMap.whereOf(event) ?: (null to null)
             val acts = if (mode == null || control == null || setup.calls.state() != CallState.IDLE) null else homePress(joystick, mode, control)
             if (acts == null) {
