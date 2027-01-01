@@ -1092,6 +1092,12 @@
     <string name="full_scenes_title">Plein écran de REau sur le tableau de bord</string>
     <string name="full_scenes_sub">Bienvenue, appel entrant et pluie qui approche</string>
     <string name="full_scenes">Pendant quelques secondes, un grand écran prend la place de la carte : la bienvenue, qui appelle et la pluie qui approche. Avec un itinéraire en cours, un appel ne cache jamais la carte, et la pluie n\'apparaît que si la prochaine manœuvre est à plus de 1 km. Tout appui sur le joystick retire la bienvenue ou la pluie.</string>
+    <string name="remote_title">Commande du tableau de bord</string>
+    <string name="remote_off">Pour l\'utiliser, lancez la projection avec \"Activer\". Avec \"Envoyer le fond d\'écran\", le tableau de bord montre une image fixe et il n\'y a rien à déplacer.</string>
+    <string name="remote_song">Montrer le morceau</string>
+    <string name="remote_place">Où allez-vous ?</string>
+    <string name="remote_place_hint">Écrivez-le à l\'arrêt. L\'application s\'ouvre sur le téléphone, puis le tableau de bord demande la carte.</string>
+    <string name="remote_no_app">Cette application n\'est pas installée sur le téléphone.</string>
     <string name="music_screen_title">Écran du morceau sur le tableau de bord</string>
     <string name="music_screen">Pendant 8 secondes, quand le morceau change, le tableau de bord le montre en grand : la pochette, le texte seul ou la pochette en plein écran. Avec un itinéraire, seulement si la prochaine manœuvre est à plus de 1 km. « Lecture en cours » doit être activé.</string>
     <string name="music_screen_off">Non</string>

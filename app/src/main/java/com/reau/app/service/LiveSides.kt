@@ -654,6 +654,9 @@ internal class LiveSides(
     private val scenes = com.reau.app.scene.SceneDirector()
     private val standstill = com.reau.app.scene.Standstill()
 
+    /** Who listens to the phone's dash control ([PhoneRemote]) for this projection; null with the wallpaper, which has nothing to move. */
+    @Volatile private var remoteTarget: ((PhoneRemote.Ask) -> Unit)? = null
+
     /** The song Android Auto names, for its full screen; null with none. */
     @Volatile private var songNow: com.reau.app.aa.AaNowPlaying? = null
 
@@ -666,6 +669,26 @@ internal class LiveSides(
 
     /** What the call card's feed wants on the glass: nothing in the wallpaper mode, else it goes through the pill ([WallpaperOverlays]). */
     private fun callCardShown(notice: com.reau.app.dash.CallNotice?) = batteryPill.callChanged(WallpaperOverlays.drawn(wallpaper, notice))
+
+    /** The phone's dash control is heard: a key goes the joystick's way ([send]) and takes REau's own screens off, the song's screen stays until something else is asked. */
+    private fun hearRemote(send: (List<AaCommand>) -> Unit) {
+        val target: (PhoneRemote.Ask) -> Unit = { ask ->
+            scope.launch {
+                delay(ask.afterMs)
+                RideDiagnostics.log("remote", "the phone asked for ${ask.key.name.lowercase()}")
+                val command = ask.key.command
+                if (command == null) {
+                    scenes.pinSong()
+                } else {
+                    scenes.dismiss()
+                    send(listOf(command))
+                    focus.inputSent(android.os.SystemClock.elapsedRealtime())
+                }
+            }
+        }
+        remoteTarget = target
+        PhoneRemote.attach(target)
+    }
 
     /** The full screen to show now, or null for Android Auto's picture ([com.reau.app.scene.SceneDirector]). */
     private fun sceneNow(): com.reau.app.scene.Scene? {
@@ -1058,6 +1081,7 @@ internal class LiveSides(
             // Debug only, behind its switch: the code stays on the dash's video until the next press.
             showButton(com.reau.app.video.ButtonOverlay.textFor(event, press.lines.firstOrNull() ?: "nothing"))
         }
+        if (setup.card == null) hearRemote(send)
         // Behind its switch, and only with Android Auto told of a touch screen.
         if (setup.card == null && setup.aaConfig.touch && setup.settings?.clearAaFocus == true) {
             // With the automatic crop off REau does not know the map is in front, and the touch would fall on anything.
@@ -1708,6 +1732,7 @@ internal class LiveSides(
                 // (26/10/2026 review: the GPS stayed on after Desligar until the process died).
                 "gps" to { GpsWatch.stop() },
                 "phone video" to { VideoShareService.stop(appContext) },
+                "remote" to { PhoneRemote.detach(remoteTarget) },
                 "preview" to { PhonePreview.detach(previewTarget) },
                 "touch" to { PhonePreview.detachTouch(touchTarget) },
                 "web" to { web?.release() },

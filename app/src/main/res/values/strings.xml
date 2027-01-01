@@ -1154,6 +1154,12 @@
     <string name="full_scenes_title">REau’s full screens on the dash</string>
     <string name="full_scenes_sub">Welcome, incoming call and rain on its way</string>
     <string name="full_scenes">For a few seconds a large screen takes the place of the map: a welcome, who is calling and the rain on its way. With a route going on a call never covers the map, and the rain only shows with the next maneuver over 1 km away. Any press of the joystick takes the welcome or the rain away.</string>
+    <string name="remote_title">Dash control</string>
+    <string name="remote_off">To use it, start the projection with \"Turn on\". With \"Send wallpaper\" the dash shows a still picture and there is nothing to move.</string>
+    <string name="remote_song">Show the song</string>
+    <string name="remote_place">Where are you going?</string>
+    <string name="remote_place_hint">Type it with the bike stopped. The app opens on the phone and the dash then asks for the map.</string>
+    <string name="remote_no_app">That app is not installed on the phone.</string>
     <string name="music_screen_title">Song screen on the dash</string>
     <string name="music_screen">For 8 seconds, when the song changes, the dash shows it large: the cover, only the words, or the cover over the whole screen. With a route, only when the next maneuver is over 1 km away. It needs “Now playing” on.</string>
     <string name="music_screen_off">None</string>

@@ -164,4 +164,20 @@ class SceneDirectorTest {
         d.dismiss()
         assertNull(d.at(afterWelcome + 21_250, music = second))
     }
+
+    @Test
+    fun `the song asked for from the phone stays until a press, and still gives way to a near maneuver`() {
+        val d = SceneDirector()
+        d.at(0)
+        d.at(afterWelcome, music = first)
+        val later = afterWelcome + 60_000
+        assertNull(d.at(later, music = first))
+        d.pinSong()
+        assertEquals(first, d.at(later + 250, music = first))
+        assertEquals(first, d.at(later + 600_000, music = first))
+        assertNull("the map first", d.at(later + 600_250, music = first, route = true, maneuverM = 400))
+        assertEquals(first, d.at(later + 600_500, music = first))
+        d.dismiss()
+        assertNull(d.at(later + 600_750, music = first))
+    }
 }

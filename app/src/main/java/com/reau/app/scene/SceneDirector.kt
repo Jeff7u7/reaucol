@@ -43,6 +43,7 @@ class SceneDirector {
     private var videoDismissed = false
     private var song: Pair<String, String>? = null
     private var musicUntilMs = 0L
+    private var songPinned = false
 
     @Synchronized
     fun scene(look: Look): Scene? {
@@ -64,8 +65,15 @@ class SceneDirector {
         if (welcomeUntilMs != null) welcomeUntilMs = 0L
         rainUntilMs = 0L
         musicUntilMs = 0L
+        songPinned = false
         // The video stays away until the next stop.
         if (videoOn) videoDismissed = true
+    }
+
+    /** The rider asked for the song's screen: it stays until the next press, giving way to everything that comes before it (a near maneuver, a call, the rain, the video). */
+    @Synchronized
+    fun pinSong() {
+        songPinned = true
     }
 
     private fun videoNow(look: Look): Scene? {
@@ -89,7 +97,7 @@ class SceneDirector {
             musicUntilMs = look.nowMs + MUSIC_MS
         }
         val justLeftVideo = videoOn && !videoDismissed
-        return playing.takeIf { justLeftVideo || look.nowMs < musicUntilMs }
+        return playing.takeIf { songPinned || justLeftVideo || look.nowMs < musicUntilMs }
     }
 
     private fun clearRoad(look: Look): Boolean = look.maneuverM >= CLEAR_ROAD_M

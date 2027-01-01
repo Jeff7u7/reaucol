@@ -1092,6 +1092,12 @@
     <string name="full_scenes_title">Schermate intere di REau sul cruscotto</string>
     <string name="full_scenes_sub">Benvenuto, chiamata in arrivo e pioggia in arrivo</string>
     <string name="full_scenes">Per qualche secondo una schermata grande prende il posto della mappa: il benvenuto, chi sta chiamando e la pioggia in arrivo. Con un percorso attivo una chiamata non copre mai la mappa, e la pioggia appare solo con la prossima manovra a più di 1 km. Qualsiasi tocco del joystick toglie il benvenuto o la pioggia.</string>
+    <string name="remote_title">Controllo del cruscotto</string>
+    <string name="remote_off">Per usarlo, avvia la proiezione con \"Attiva\". Con \"Invia sfondo\" il cruscotto mostra un\'immagine fissa e non c\'è nulla da muovere.</string>
+    <string name="remote_song">Mostra il brano</string>
+    <string name="remote_place">Dove vai?</string>
+    <string name="remote_place_hint">Scrivilo a moto ferma. L\'app si apre sul telefono e poi il cruscotto chiede la mappa.</string>
+    <string name="remote_no_app">Quell\'app non è installata sul telefono.</string>
     <string name="music_screen_title">Schermata del brano sul cruscotto</string>
     <string name="music_screen">Per 8 secondi, quando cambia il brano, il cruscotto lo mostra in grande: la copertina, solo il testo o la copertina a tutto schermo. Con un percorso, solo se la prossima manovra è a più di 1 km. Serve “In riproduzione” attivo.</string>
     <string name="music_screen_off">No</string>

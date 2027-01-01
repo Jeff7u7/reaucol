@@ -1071,6 +1071,12 @@
     <string name="full_scenes_title">डैश पर REau की पूरी स्क्रीन</string>
     <string name="full_scenes_sub">स्वागत, आने वाली कॉल और आने वाली बारिश</string>
     <string name="full_scenes">कुछ सेकंड के लिए मैप की जगह एक बड़ी स्क्रीन आती है: स्वागत, कौन कॉल कर रहा है और आने वाली बारिश। रूट चालू होने पर कॉल कभी मैप को नहीं ढकती, और बारिश तभी दिखती है जब अगला मोड़ 1 km से ज़्यादा दूर हो। जॉयस्टिक का कोई भी बटन स्वागत या बारिश को हटा देता है।</string>
+    <string name="remote_title">डैश का कंट्रोल</string>
+    <string name="remote_off">इसे इस्तेमाल करने के लिए \"चालू करें\" से प्रोजेक्शन शुरू करें। \"वॉलपेपर भेजें\" में डैश एक स्थिर तस्वीर दिखाता है और हिलाने को कुछ नहीं होता।</string>
+    <string name="remote_song">गाना दिखाएँ</string>
+    <string name="remote_place">आप कहाँ जा रहे हैं?</string>
+    <string name="remote_place_hint">बाइक रोककर लिखें। ऐप फ़ोन पर खुलता है और फिर डैश मैप माँगता है।</string>
+    <string name="remote_no_app">यह ऐप फ़ोन में इंस्टॉल नहीं है।</string>
     <string name="music_screen_title">डैश पर गाने की स्क्रीन</string>
     <string name="music_screen">गाना बदलने पर 8 सेकंड के लिए डैश उसे बड़ा दिखाता है: कवर, सिर्फ़ शब्द या पूरी स्क्रीन पर कवर। रूट चालू होने पर, सिर्फ़ जब अगला मोड़ 1 km से ज़्यादा दूर हो। “अभी चल रहा है” चालू होना चाहिए।</string>
     <string name="music_screen_off">नहीं</string>

@@ -1082,6 +1082,12 @@
     <string name="full_scenes_title">Layar penuh REau di dasbor</string>
     <string name="full_scenes_sub">Sambutan, panggilan masuk, dan hujan yang mendekat</string>
     <string name="full_scenes">Selama beberapa detik layar besar menggantikan peta: sambutan, siapa yang menelepon, dan hujan yang mendekat. Saat rute berjalan, panggilan tidak pernah menutupi peta, dan hujan hanya muncul jika manuver berikutnya lebih dari 1 km lagi. Tekanan apa pun pada joystick menghilangkan sambutan atau hujan.</string>
+    <string name="remote_title">Kendali dasbor</string>
+    <string name="remote_off">Untuk memakainya, mulai proyeksi dengan \"Aktifkan\". Dengan \"Kirim wallpaper\" dasbor menampilkan gambar diam dan tidak ada yang bisa digerakkan.</string>
+    <string name="remote_song">Tampilkan lagu</string>
+    <string name="remote_place">Mau ke mana?</string>
+    <string name="remote_place_hint">Ketik saat motor berhenti. Aplikasi terbuka di ponsel, lalu dasbor meminta peta.</string>
+    <string name="remote_no_app">Aplikasi itu tidak terpasang di ponsel.</string>
     <string name="music_screen_title">Layar lagu di dasbor</string>
     <string name="music_screen">Selama 8 detik, saat lagu berganti, dasbor menampilkannya dalam ukuran besar: sampul, hanya teks, atau sampul di seluruh layar. Dengan rute, hanya jika manuver berikutnya lebih dari 1 km lagi. “Sedang diputar” harus aktif.</string>
     <string name="music_screen_off">Tidak</string>

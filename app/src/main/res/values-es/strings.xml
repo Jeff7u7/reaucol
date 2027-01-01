@@ -1115,6 +1115,12 @@
     <string name="full_scenes_title">Pantallas completas de REau en el tablero</string>
     <string name="full_scenes_sub">Bienvenida, llamada entrante y lluvia en camino</string>
     <string name="full_scenes">Durante unos segundos una pantalla grande ocupa el lugar del mapa: una bienvenida, quién llama y la lluvia que se acerca. Con una ruta en marcha una llamada nunca tapa el mapa, y la lluvia solo aparece con la próxima maniobra a más de 1 km. Cualquier toque del joystick quita la bienvenida o la lluvia.</string>
+    <string name="remote_title">Control del tablero</string>
+    <string name="remote_off">Para usarlo, inicia la proyección con \"Encender\". Con \"Enviar fondo\" el tablero muestra una imagen fija y no hay nada que mover.</string>
+    <string name="remote_song">Mostrar la canción</string>
+    <string name="remote_place">¿A dónde vas?</string>
+    <string name="remote_place_hint">Escríbelo con la moto detenida. La app se abre en el celular y luego el tablero pide el mapa.</string>
+    <string name="remote_no_app">Esa app no está instalada en el celular.</string>
     <string name="music_screen_title">Pantalla de la canción en el tablero</string>
     <string name="music_screen">Durante 8 segundos, al cambiar de canción, el tablero la muestra en grande: la carátula, solo el texto o la carátula en toda la pantalla. Con ruta, solo si la próxima maniobra está a más de 1 km. Necesita “Reproduciendo ahora” activado.</string>
     <string name="music_screen_off">No</string>

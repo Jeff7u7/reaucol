@@ -1087,6 +1087,12 @@
     <string name="full_scenes_title">REau-Vollbilder auf dem Dashboard</string>
     <string name="full_scenes_sub">Begrüßung, eingehender Anruf und nahender Regen</string>
     <string name="full_scenes">Für einige Sekunden ersetzt ein großes Bild die Karte: eine Begrüßung, wer anruft und der nahende Regen. Bei laufender Route verdeckt ein Anruf nie die Karte, und der Regen erscheint nur, wenn das nächste Manöver mehr als 1 km entfernt ist. Jeder Druck auf den Joystick blendet die Begrüßung oder den Regen aus.</string>
+    <string name="remote_title">Dashboard-Steuerung</string>
+    <string name="remote_off">Starte dafür die Projektion mit \"Einschalten\". Mit \"Hintergrundbild senden\" zeigt das Dashboard ein festes Bild, und es gibt nichts zu bewegen.</string>
+    <string name="remote_song">Song zeigen</string>
+    <string name="remote_place">Wohin fährst du?</string>
+    <string name="remote_place_hint">Gib es bei stehendem Motorrad ein. Die App öffnet sich auf dem Handy, danach fragt das Dashboard nach der Karte.</string>
+    <string name="remote_no_app">Diese App ist auf dem Handy nicht installiert.</string>
     <string name="music_screen_title">Songbild auf dem Dashboard</string>
     <string name="music_screen">8 Sekunden lang zeigt das Dashboard einen neuen Song groß: das Cover, nur den Text oder das Cover als Vollbild. Mit Route nur, wenn das nächste Manöver mehr als 1 km entfernt ist. „Aktuelle Wiedergabe“ muss an sein.</string>
     <string name="music_screen_off">Aus</string>
